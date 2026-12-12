@@ -32,15 +32,6 @@ python3 main.py --lang en --check 192.168.1.100
 python3 main.py --lang en --install 192.168.1.100
 ```
 
-<details>
-<summary>Preview a successful simulated installation</summary>
-
-The installer ran in an isolated environment with no connection to a vehicle.
-
-![English terminal output from a simulated installation](docs/images/terminal-en.png)
-
-</details>
-
 - `--validate-payload` checks the local recipe and helpers. Add `--stock-root DIRECTORY`
   to verify generated files against matching stock files under their original NAC paths.
 - `--check` checks compatibility and installation status. `--install` verifies a backup,
@@ -52,6 +43,10 @@ In an existing NAC terminal, use `ip -4 addr show scope global` to find the addr
 Use `ip route show default` if several interfaces are listed.
 After reboot, run `--check` at the current address and test CarPlay touch, the factory menu and the reversing camera while parked.
 Use `--details` for extra diagnostics.
+
+### Execution preview
+
+![English terminal preview](docs/images/terminal-en.png)
 
 ## Known limits
 
