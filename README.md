@@ -6,10 +6,23 @@ Fullscreen **Apple CarPlay** with sidebar and touch switching.
 Supports **NAC EUR Wave 4 `44.07.33.32`** with a **WHD 1920×720** panel.
 **Android Auto is unsupported.**
 
+> [!WARNING]
+> **Read before modifying your NAC.**
+>
+> - **Local requirements.** Check the laws and regulations where you use the vehicle,
+>   including rules on vehicle modifications and in-car displays. Review any applicable
+>   warranty and insurance terms. Modify only a unit you are authorized to change.
+> - **Risk of failure.** The installer writes to system storage. A power loss, interrupted
+>   write or incompatible configuration can cause crashes, a loss of display or touch functions,
+>   a boot loop, or leave the NAC permanently unusable.
+> - **Recovery.** Work with the vehicle parked and power stable, and keep the verified backup.
+>   If the NAC cannot boot or accept SSH connections, the installer cannot restore it.
+>   Professional repair or replacement may be necessary.
+
 ## Install
 
 Use macOS or Linux, Python 3.9+, OpenSSH and existing authorized `root` SSH access to the NAC.
-Park the vehicle, keep power stable, and verify the SSH host key on first connection.
+Verify the SSH host key on first connection.
 
 From the repository root, replace `192.168.1.100` with the NAC’s current IPv4.
 

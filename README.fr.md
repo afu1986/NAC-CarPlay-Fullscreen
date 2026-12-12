@@ -6,10 +6,24 @@
 Compatible avec **NAC EUR Wave 4 `44.07.33.32`** et un **écran WHD 1920×720**.
 **Android Auto est hors du périmètre.**
 
+> [!WARNING]
+> **À lire avant de modifier votre NAC.**
+>
+> - **Règles locales.** Vérifiez les lois et règlements applicables là où vous utilisez le véhicule,
+>   notamment ceux qui concernent les modifications du véhicule et les écrans embarqués.
+>   Consultez les conditions de garantie et d’assurance applicables.
+>   Modifiez uniquement un appareil que vous êtes autorisé à modifier.
+> - **Risque de panne.** L’installateur écrit dans le stockage système. Une coupure d’alimentation,
+>   une écriture interrompue ou une configuration incompatible peut provoquer un blocage,
+>   une perte de l’affichage ou du tactile, des redémarrages en boucle ou une panne irréversible du NAC.
+> - **Récupération.** Intervenez véhicule à l’arrêt, avec une alimentation stable, et conservez la sauvegarde vérifiée.
+>   Si le NAC ne démarre plus ou n’accepte plus les connexions SSH, l’installateur ne peut pas le restaurer.
+>   Une réparation professionnelle ou un remplacement peut être nécessaire.
+
 ## Installation
 
 Utilisez macOS ou Linux, Python 3.9+, OpenSSH et un accès SSH autorisé au compte `root` du NAC.
-Garez le véhicule, maintenez une alimentation stable et vérifiez la clé d’hôte SSH à la première connexion.
+Vérifiez la clé d’hôte SSH à la première connexion.
 
 À la racine du dépôt, remplacez `192.168.1.100` par l’IPv4 actuelle du NAC.
 
