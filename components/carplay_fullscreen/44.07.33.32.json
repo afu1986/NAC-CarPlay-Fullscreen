@@ -1,0 +1,182 @@
+[
+  {
+    "path": "usr/share/ovip/ScreenManager/ScreenAreas.ini",
+    "permissions": "preserve",
+    "before": "921bcf5eb653b0c239ccefa9ca2998487bea262ecb106c15538fbfd9ba9247d1",
+    "after": "921bcf5eb653b0c239ccefa9ca2998487bea262ecb106c15538fbfd9ba9247d1",
+    "guard": true
+  },
+  {
+    "path": "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0",
+    "permissions": "preserve",
+    "before": "d413022b0a324ac14c890c90892cc3ba246786a1d2e7e36a366f03d4d7c18377",
+    "after": "c2603a6371bdd2f2f54bbea8271cab64c88d6d85cfe9560ec100e16f3168b041",
+    "size": 1374068,
+    "edits": [
+      [
+        332960,
+        332961,
+        "78"
+      ],
+      [
+        386312,
+        386316,
+        "23b100e3"
+      ]
+    ],
+    "encoding": "hex"
+  },
+  {
+    "path": "usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0",
+    "permissions": "preserve",
+    "before": "6841e16cdba3536285cbc9f2ebaaed29dffe1567aa2b7b9b72217464b6288245",
+    "after": "c7c5dddcfe61d15ca1f61a8d966248b46ab14bb8d70c25730dc73b6e4ca5585b",
+    "size": 546588,
+    "edits": [
+      [
+        146208,
+        146209,
+        "00"
+      ],
+      [
+        146224,
+        146225,
+        "00"
+      ],
+      [
+        398520,
+        398533,
+        "000052e318109105bfcdfe0a00"
+      ],
+      [
+        398534,
+        398556,
+        "a0e30020a0e37f3700e3cfc200e30e1080e81eff2fe1"
+      ]
+    ],
+    "encoding": "hex"
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/LWHDScreenUILogicZ5.qml",
+    "permissions": "preserve",
+    "before": "669a764529f436b50df3781cd0d5c16f4039f51d4c22abddea5b4ad735815983",
+    "after": "32c996c0e261610e105e81edecaa3dcba2d38cd679f6c7e646f1431fea084e93",
+    "size": 5100,
+    "edits": [
+      [
+        83,
+        83,
+        "import MonModule 1.0\n"
+      ],
+      [
+        168,
+        168,
+        "\n    property bool carPlayInForeground: false\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar LWHDScreenUILogicZ5.qml hidden:\", carPlayInForeground)\n\n    Timer {\n        interval: 1000\n        repeat: true\n        running: true\n        triggeredOnStart: true\n        onTriggered: idLWHDScreenUILogicZ5.carPlayInForeground = typeof carouselHandler !== \"undefined\" &&\n            carouselHandler !== null && carouselHandler.isCarPlayConnected &&\n            carouselHandler.getCurrentApp() === 6 // INTERNET_0008 on this NAC\n    }\n"
+      ]
+    ],
+    "encoding": "utf-8"
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/LWHDScreenUILogicZ5_DS.qml",
+    "permissions": "preserve",
+    "before": "f4cceaf0c3f1ac43f7900b825aaf9529cd6b34a6afa2c859682b931b0321cb64",
+    "after": "68d3148f26b8b1bc2d4247392fd238c7d3da8786e13c28a5f3ccf240180d1de8",
+    "size": 5599,
+    "edits": [
+      [
+        570,
+        570,
+        "import MonModule 1.0\n"
+      ],
+      [
+        654,
+        654,
+        "\n    property bool carPlayInForeground: false\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar LWHDScreenUILogicZ5_DS.qml hidden:\", carPlayInForeground)\n\n    Timer {\n        interval: 1000\n        repeat: true\n        running: true\n        triggeredOnStart: true\n        onTriggered: idLWHDScreenUILogicZ5.carPlayInForeground = typeof carouselHandler !== \"undefined\" &&\n            carouselHandler !== null && carouselHandler.isCarPlayConnected &&\n            carouselHandler.getCurrentApp() === 6 // INTERNET_0008 on this NAC\n    }\n"
+      ]
+    ],
+    "encoding": "utf-8"
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/RWHDScreenUILogicZ5.qml",
+    "permissions": "preserve",
+    "before": "f9a928324eb9e3fc6789368c9d5a00f0ff67a7f855d06fe6a82ba6431ddb52e5",
+    "after": "16a96299148196007db686eb763ecb17807bea29d1444cfd3736b0d9de2bb0fc",
+    "size": 1826,
+    "edits": [
+      [
+        83,
+        83,
+        "import MonModule 1.0\n"
+      ],
+      [
+        179,
+        179,
+        "\n    property bool carPlayInForeground: false\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar RWHDScreenUILogicZ5.qml hidden:\", carPlayInForeground)\n\n    Timer {\n        interval: 1000\n        repeat: true\n        running: true\n        triggeredOnStart: true\n        onTriggered: idRWHDScreenUILogicZ5.carPlayInForeground = typeof carouselHandler !== \"undefined\" &&\n            carouselHandler !== null && carouselHandler.isCarPlayConnected &&\n            carouselHandler.getCurrentApp() === 6 // INTERNET_0008 on this NAC\n    }\n"
+      ]
+    ],
+    "encoding": "utf-8"
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/RWHDScreenUILogicZ5_DS.qml",
+    "permissions": "preserve",
+    "before": "1ed6316531d47f93921b73664b01799625d57991bcae067af220de497042ef3e",
+    "after": "46601c030d432fafadea5d9322ab24e3a5bbfc6c32c3ea35e6e09d757dcd0de8",
+    "size": 3797,
+    "edits": [
+      [
+        591,
+        591,
+        "import MonModule 1.0\n"
+      ],
+      [
+        687,
+        687,
+        "\n    property bool carPlayInForeground: false\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar RWHDScreenUILogicZ5_DS.qml hidden:\", carPlayInForeground)\n\n    Timer {\n        interval: 1000\n        repeat: true\n        running: true\n        triggeredOnStart: true\n        onTriggered: idRWHDScreenUILogicZ5.carPlayInForeground = typeof carouselHandler !== \"undefined\" &&\n            carouselHandler !== null && carouselHandler.isCarPlayConnected &&\n            carouselHandler.getCurrentApp() === 6 // INTERNET_0008 on this NAC\n    }\n"
+      ]
+    ],
+    "encoding": "utf-8"
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/CarPlay/qml/CarPlayHMILib/INTERNET_0008SkinLogic.qml",
+    "permissions": "preserve",
+    "before": "b2359491b1b4805dac579377bb739aa8d1c5a2682fc5ec6ee0ab65d3e19650aa",
+    "after": "66cfea5d753d960617114fe62f117891ce988bae31fddef3d223f495978fcda7",
+    "size": 2001,
+    "edits": [
+      [
+        1615,
+        1718,
+        "    backgroundImage : \"\"\n"
+      ]
+    ],
+    "encoding": "utf-8"
+  },
+  {
+    "path": "opt/nac-carplay-fullscreen/sidebar-picking",
+    "permissions": "755",
+    "before": "absent",
+    "after": "5b7f3f60ac2dc5bb5713ed7972020bb9b939b7494b3d964e10e775b4d0e2f79b",
+    "helper": "sidebar-picking"
+  },
+  {
+    "path": "opt/nac-carplay-fullscreen/foreground.sh",
+    "permissions": "755",
+    "before": "absent",
+    "after": "4a7070c0d3e22d58cdcae22c1eda5aead0eef5be08bef6c27989f8b875e9bb59",
+    "helper": "foreground.sh"
+  },
+  {
+    "path": "opt/nac-carplay-fullscreen/foreground-stream.sh",
+    "permissions": "755",
+    "before": "absent",
+    "after": "74ede7d2e2ce65cba8a68dc323aa70e86eb398a17b3951badc63552d265723e8",
+    "helper": "foreground-stream.sh"
+  },
+  {
+    "path": "etc/systemd/system/nac-carplay-sidebar-picking.service",
+    "permissions": "644",
+    "before": "absent",
+    "after": "35022da84e0fcda5655f5fe0415b14fea82b54033dc1298a5bcb7e4330bc9af1",
+    "helper": "nac-carplay-sidebar-picking.service"
+  }
+]

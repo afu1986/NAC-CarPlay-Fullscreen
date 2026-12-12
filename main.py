@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Install the NAC CarPlay fullscreen component over an existing SSH login."""
+
+import argparse
+import io
+import ipaddress
+import re
+import shlex
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from datetime import datetime
+from pathlib import Path
+
+from components.carplay_fullscreen.profile import (
+    DIRECTORY, FIRMWARE, SERVICE, ProfileError, load_targets, sha,
+)
+from languages import LANGUAGES, MESSAGES
+
+HERE = Path(__file__).resolve().parent
+VERSION = "0.1.0"
+TITLE = "NAC CarPlay Fullscreen"
+STAGE_PATTERN = r"/tmp/nac-oneclick\.[A-Za-z0-9]+"
+HOST_KEY_PATTERN = r"SHA256:[A-Za-z0-9+/]{43}"
+HARDWARE_ID_PATTERN = r"[0-9a-f]{64}"
+LANG = "en"
+DETAILS = False
+
+EVENTS = {
+    "PANEL_OK": "Detected a 1920×720 WHD panel.",
+    "READ_ONLY": "Verified read-only storage mounts.",
+    "SERVICES_STOP": "Stopping CarPlay services.",
+    "ROOT_RW": "Temporarily opening system storage for writing.",
+    "MEDIA_RW": "Temporarily opening interface storage for writing.",
+    "WRITE": "Installing fullscreen CarPlay, sidebar and touch changes.",
+    "RESTORE": "Restoring files from the backup.",
+    "TOUCH_ENABLED": "Touch switching is enabled at boot.",
+    "TOUCH_DISABLED": "Touch switching is disabled at boot.",
+    "WRITE_VERIFIED": "Verified the saved files.",
+    "MEDIA_RO": "Interface storage is read-only again.",
+    "ROOT_RO": "System storage is read-only again.",
+    "SERVICES_START": "Reloading and starting CarPlay services.",
+    "UP_TO_DATE": "The NAC already matches the requested state.",
+    "ROLLED_BACK": "Reverted the changes from this attempt.",
+    "ROLLBACK_FAILED": "Automatic rollback failed. Keep the backup and stop retrying.",
+    "UNEXPECTED_TYPE": "Unexpected file type on the NAC.",
+    "UNEXPECTED_SERVICE": "Unexpected service startup configuration.",
+    "UNSUPPORTED_PANEL": "The NAC panel mode is unsupported.",
+    "ROOT_MOUNT_MISMATCH": "Unexpected system mount source or access mode.",
+    "MEDIA_MOUNT_MISMATCH": "Unexpected eMMC mount source or access mode.",
+    "DATASTORE_MISMATCH": "Unexpected NAC datastore location.",
+    "TEST_OVERLAY": "A target is covered by a temporary mount.",
+    "UNSUPPORTED_VERSION": "A NAC file differs from the supported states.",
+    "DEPLOYMENT_BUSY": "Another deployment holds the NAC lock.",
+    "CHANGED_SINCE_BACKUP": "A target changed after the backup was taken.",
+}
+
+
+class InstallerError(RuntimeError):
+    pass
+
+
+def t(message, **values):
+    return MESSAGES[LANG].get(message, message).format(**values)
+
+
+def progress(message, **values):
+    print(f"{datetime.now():%H:%M:%S}  {t(message, **values)}", flush=True)
+
+
+def build_payload(targets, read):
+    manifest = "".join(f"{item.path} {item.permissions} {item.after} {item.before}\n"
+                       for item in targets).encode()
+    archive = io.BytesIO()
+    with tarfile.open(fileobj=archive, mode="w", format=tarfile.GNU_FORMAT) as tar:
+        def add(path, data):
+            member = tarfile.TarInfo(path)
+            member.size = len(data)
+            member.mode = 0o644
+            tar.addfile(member, io.BytesIO(data))
+
+        add("profile.tsv", manifest)
+        add("deploy.sh", (DIRECTORY / "deploy.sh").read_bytes())
+        for item in targets:
+            add("payload/" + item.path, item.materialize(read))
+    return archive.getvalue(), manifest
+
+
+class Connection:
+    def __init__(self, host, control):
+        self.host = f"root@{host}"
+        self.control = str(control)
+        self.host_key = None
+
+    def open(self):
+        trace = Path(self.control).with_name("ssh-host-key.log")
+        trace.unlink(missing_ok=True)
+        subprocess.run(
+            ["ssh", "-v", "-E", str(trace), "-o", "FingerprintHash=sha256",
+             "-o", "StrictHostKeyChecking=ask", "-o", "ConnectTimeout=7",
+             "-o", "ControlPersist=90", "-S", self.control, "-MNf", self.host], check=True
+        )
+        match = re.search(
+            rf"^debug1: Server host key: [^\s]+ ({HOST_KEY_PATTERN})\s*$",
+            trace.read_text(encoding="utf-8", errors="replace"), re.MULTILINE,
+        )
+        if match is None:
+            raise InstallerError(t("Could not read the verified SSH host key."))
+        self.host_key = match[1]
+
+    def close(self):
+        subprocess.run(["ssh", "-S", self.control, "-O", "exit", self.host],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+    def command(self, command):
+        return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+                "-o", "ConnectTimeout=7", "-S", self.control, self.host, command]
+
+    def run(self, command, *, data=None):
+        return subprocess.run(self.command(command), input=data, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, check=True).stdout
+
+    def deploy(self, stage, mode):
+        with tempfile.TemporaryFile() as result:
+            command = self.command(f"/bin/sh {stage}/deploy.sh {stage} {mode}")
+            with subprocess.Popen(command, stdout=result, stderr=subprocess.PIPE, text=True,
+                                  encoding="utf-8", errors="replace") as process:
+                for line in process.stderr:
+                    prefix, _, code = line.strip().partition(" ")
+                    if prefix == "NAC_STATUS" and code in EVENTS:
+                        progress(EVENTS[code])
+                    elif DETAILS:
+                        print(line.rstrip(), file=sys.stderr)
+                status = process.wait()
+                if status:
+                    raise InstallerError(t("The NAC operation failed (exit status {status}).", status=status))
+            result.seek(0)
+            return result.read()
+
+
+def show_summary(report, count):
+    match = re.fullmatch(rb"(\d+) (\d+) (enabled|disabled)\n?", report)
+    if not match:
+        raise InstallerError(t("The NAC returned an invalid check summary."))
+    installed, pending = map(int, match.groups()[:2])
+    if installed + pending != count:
+        raise InstallerError(t("The NAC returned an unexpected number of targets."))
+    enabled = match[3] == b"enabled"
+    progress("{installed} matching targets, {pending} pending.", installed=installed, pending=pending)
+    progress("Touch switching is enabled at boot." if enabled else "Touch switching is disabled at boot.")
+    return pending == 0 and enabled
+
+
+def parse_backup(directory, targets, profile_data):
+    if (directory / "profile.tsv").read_bytes() != profile_data:
+        raise InstallerError(t("The backup manifest does not match this installer."))
+    rows = (directory / "before.tsv").read_text().splitlines()
+    records = dict(row.split() for row in rows)
+    if len(rows) != len(targets) or set(records) != {item.path for item in targets}:
+        raise InstallerError(t("The backup inventory does not match the targets."))
+    if any(records[item.path] not in (item.before, item.after) for item in targets):
+        raise InstallerError(t("The backup inventory contains an unexpected target hash."))
+    backups = {name: value for name, value in records.items() if value != "absent"}
+    with tarfile.open(directory / "backup.tar", "r:") as archive:
+        members = archive.getmembers()
+        if len(members) != len(backups) or {item.name for item in members} != set(backups):
+            raise InstallerError(t("The backup archive does not match its inventory."))
+        for member in members:
+            stream = archive.extractfile(member) if member.isfile() else None
+            if stream is None or sha(stream.read()) != backups[member.name]:
+                raise InstallerError(t("The backup failed SHA-256 verification."))
+    if (directory / "before-link").read_text() not in {"enabled\n", "disabled\n"}:
+        raise InstallerError(t("The backup contains an invalid service state."))
+    if (directory / "before-dir").read_text() not in {"present\n", "absent\n"}:
+        raise InstallerError(t("The backup contains an invalid service directory state."))
+
+
+def hardware_identity(connection):
+    address = connection.run("cat /sys/class/net/unifi0/address").decode().strip().lower()
+    if not re.fullmatch(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", address):
+        raise InstallerError(t("Could not read this NAC’s network adapter identity."))
+    octets = bytes.fromhex(address.replace(":", ""))
+    if octets == bytes(6) or octets[0] & 3:
+        raise InstallerError(t("The NAC returned an invalid factory adapter identity."))
+    return sha(b"NAC-unifi0\0" + octets)
+
+
+def verify_backup_device(directory, connection):
+    key_file = directory / "device-host-key"
+    hardware_file = directory / "device-hardware-id"
+    if not key_file.is_file() or not hardware_file.is_file():
+        raise InstallerError(t("The backup is missing the device identity records."))
+    saved_key = key_file.read_text().strip()
+    saved_hardware = hardware_file.read_text().strip()
+    if not re.fullmatch(HOST_KEY_PATTERN, saved_key) or not re.fullmatch(HARDWARE_ID_PATTERN, saved_hardware):
+        raise InstallerError(t("The backup contains an invalid device identity."))
+    if saved_key != connection.host_key:
+        raise InstallerError(t("The SSH host key differs from the backup."))
+    if saved_hardware != hardware_identity(connection):
+        raise InstallerError(t("The network adapter identity differs from the backup."))
+
+
+def transfer_inputs(connection, stage, backup_dir):
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w", format=tarfile.GNU_FORMAT) as archive:
+        for filename in ("backup.tar", "before.tsv", "before-link", "before-dir"):
+            archive.add(backup_dir / filename, arcname=filename)
+    connection.run(f"cd {stage} && tar -xf -", data=data.getvalue())
+
+
+def wait_for_reboot(connection, previous):
+    connection.close()
+    status = (
+        "cat /proc/sys/kernel/random/boot_id; "
+        f"systemctl is-enabled {SERVICE}; "
+        f"systemctl is-active {SERVICE} ovip-sys-conn-carplayapplication.service oip-pi-dipo.service"
+    )
+    started = time.monotonic()
+    deadline = started + 150
+    next_report = started
+    while time.monotonic() < deadline:
+        result = subprocess.run(
+            ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+             "-o", "ConnectTimeout=3", connection.host, status],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+        )
+        rows = result.stdout.decode(errors="replace").splitlines()
+        if result.returncode == 0 and len(rows) == 5 and rows[0] != previous:
+            if rows[1:] == ["enabled", "active", "active", "active"]:
+                progress("Reboot confirmed. Touch switching, CarPlay UI and DIPO are active.")
+                return True
+        now = time.monotonic()
+        if now >= next_report:
+            progress("Waiting for the NAC and its services ({seconds} s).", seconds=int(now - started))
+            next_report = now + 10
+        time.sleep(4)
+    progress("Files were written. Reboot verification timed out. Check the current IPv4 and run --check.")
+    return False
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        print(t("Invalid arguments. Run with --help for usage."), file=sys.stderr)
+        self.exit(2, message + "\n")
+
+    def format_help(self):
+        return super().format_help().replace("usage:", t("Usage:"), 1)
+
+
+def arguments():
+    global LANG
+    chooser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    chooser.add_argument("--lang", choices=LANGUAGES)
+    known, _ = chooser.parse_known_args()
+    if known.lang:
+        LANG = known.lang
+    elif (sys.stdin.isatty() and sys.stdout.isatty()
+          and not {"--version", "--help", "-h"}.intersection(sys.argv[1:])):
+        print("1. English  2. Français  3. 繁體中文")
+        while True:
+            selection = input("Language / Langue / 語言 [1–3, Enter = 1] ").strip()
+            if not selection or selection in {"1", "2", "3"}:
+                LANG = tuple(LANGUAGES)[int(selection or "1") - 1]
+                break
+
+    parser = Parser(description=t("Fullscreen CarPlay for EUR Wave 4 44.07.33.32 WHD."),
+                    add_help=False, allow_abbrev=False)
+    parser._positionals.title = t("Positional arguments")
+    parser._optionals.title = t("Options")
+    parser.add_argument("-h", "--help", action="help", help=t("Show this help."))
+    parser.add_argument("--version", action="version", version=f"{TITLE} {VERSION}",
+                        help=t("Show the tool version."))
+    parser.add_argument("--lang", choices=LANGUAGES, help=t("Select the tool language."))
+    parser.add_argument("ip", nargs="?", help=t("Current NAC IPv4 address."))
+    operations = parser.add_mutually_exclusive_group()
+    operations.add_argument("--check", action="store_true", help=t("Check compatibility and installation status."))
+    operations.add_argument("--install", action="store_true", help=t("Back up and install the component."))
+    operations.add_argument("--restore", type=Path, metavar="BACKUP", help=t("Restore a backup from this NAC."))
+    operations.add_argument("--validate-payload", action="store_true", help=t("Validate the offline recipe and helpers."))
+    parser.add_argument("--stock-root", type=Path, metavar="DIRECTORY",
+                        help=t("Also verify patched output against local stock files in this directory."))
+    parser.add_argument("--no-reboot", action="store_true",
+                        help=t("Install and leave the reboot to the operator."))
+    parser.add_argument("--details", action="store_true", help=t("Show additional deployment diagnostics."))
+    args = parser.parse_args()
+    if args.stock_root is not None and not args.validate_payload:
+        parser.error("--stock-root requires --validate-payload")
+    if args.no_reboot and not args.install:
+        parser.error("--no-reboot requires --install")
+    if not (args.check or args.install or args.restore or args.validate_payload):
+        parser.print_help()
+        return None
+    if args.validate_payload and args.ip:
+        parser.error("--validate-payload does not take an IP address")
+    return args
+
+
+def main():
+    global DETAILS
+    args = arguments()
+    if args is None:
+        return 0
+    DETAILS = args.details
+    targets = load_targets()
+    if args.validate_payload:
+        progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
+        if args.stock_root is not None:
+            def read_stock(path):
+                data = (args.stock_root / path).read_bytes()
+                item = next(target for target in targets if target.path == path)
+                if sha(data) != item.before:
+                    raise ProfileError("Unexpected firmware file at {path}.", path)
+                return data
+
+            build_payload(targets, read_stock)
+            progress("Verified all generated payload hashes against local stock files.")
+        return 0
+
+    try:
+        host = str(ipaddress.IPv4Address((args.ip or input(t("Current NAC IPv4 address: "))).strip()))
+    except ipaddress.AddressValueError as error:
+        raise InstallerError(t("Enter a valid NAC IPv4 address.")) from error
+
+    backup_dir = args.restore.resolve() if args.restore else None
+    with tempfile.TemporaryDirectory(prefix="nac-ssh.", dir="/tmp") as temporary:
+        connection = Connection(host, Path(temporary) / "ctl")
+        stage = None
+        keep_remote = False
+        try:
+            progress("Connecting to {host}.", host=connection.host)
+            connection.open()
+            release = connection.run("cat /etc/os-release").decode(errors="replace").splitlines()
+            if f'VERSION_ID="NAC_SOC_SYS_{FIRMWARE}_NAC"' not in release:
+                raise InstallerError(t("This component requires EUR Wave 4 {firmware}.", firmware=FIRMWARE))
+            payload, manifest = build_payload(
+                targets, lambda path: connection.run(f"cat {shlex.quote('/' + path)}")
+            )
+            progress("Verified SHA-256 for {count} deployment targets.", count=len(targets))
+            if DETAILS:
+                progress("Staging archive size: {size:,} bytes.", size=len(payload))
+            if backup_dir:
+                parse_backup(backup_dir, targets, manifest)
+                verify_backup_device(backup_dir, connection)
+            stage = connection.run("mktemp -d /tmp/nac-oneclick.XXXXXX").decode().strip()
+            if not re.fullmatch(STAGE_PATTERN, stage):
+                raise InstallerError(t("The NAC returned an invalid staging path."))
+            connection.run(f"cd {stage} && tar -xf -", data=payload)
+
+            if args.check:
+                show_summary(connection.deploy(stage, "check"), len(targets))
+                active = connection.run(f"systemctl is-active {SERVICE} || true").strip() == b"active"
+                progress("Touch switching is running." if active else "Touch switching is stopped.")
+                return 0
+
+            if backup_dir:
+                transfer_inputs(connection, stage, backup_dir)
+                keep_remote = True
+                connection.deploy(stage, "restore")
+                keep_remote = False
+                progress("Backup restored. Reboot the NAC, then run --check.")
+                return 0
+
+            if show_summary(connection.deploy(stage, "backup"), len(targets)):
+                progress("Fullscreen CarPlay is already installed.")
+                return 0
+
+            backup_root = HERE / "nac-installer-backups"
+            backup_root.mkdir(mode=0o700, exist_ok=True)
+            backup_dir = Path(tempfile.mkdtemp(prefix=f"{host}-", dir=backup_root))
+            for filename in ("backup.tar", "before.tsv", "before-link", "before-dir"):
+                (backup_dir / filename).write_bytes(connection.run(f"cat {stage}/{filename}"))
+            (backup_dir / "profile.tsv").write_bytes(manifest)
+            (backup_dir / "device-host-key").write_text(connection.host_key + "\n", encoding="ascii")
+            (backup_dir / "device-hardware-id").write_text(hardware_identity(connection) + "\n", encoding="ascii")
+            parse_backup(backup_dir, targets, manifest)
+            progress("Verified pre-install backup at {path}.", path=backup_dir)
+
+            keep_remote = True
+            connection.deploy(stage, "install")
+            keep_remote = False
+            connection.run(f"rm -rf {stage}")
+            stage = None
+            if args.no_reboot:
+                progress("Files were written. Reboot the NAC to load the complete change.")
+                return 0
+            previous = connection.run("cat /proc/sys/kernel/random/boot_id").decode().strip()
+            progress("Rebooting the NAC.")
+            connection.run("export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket; sync; /sbin/reboot")
+            return 0 if wait_for_reboot(connection, previous) else 3
+        finally:
+            if stage and keep_remote:
+                progress("Kept remote recovery files at {path}.", path=stage)
+            if stage and not keep_remote and re.fullmatch(STAGE_PATTERN, stage):
+                try:
+                    connection.run(f"rm -rf {stage}")
+                except subprocess.CalledProcessError:
+                    pass
+            connection.close()
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except ProfileError as error:
+        progress(str(error), path=error.path)
+    except InstallerError as error:
+        print(error, file=sys.stderr)
+    except subprocess.CalledProcessError as error:
+        progress("SSH operation failed (exit status {status}).", status=error.returncode)
+        if DETAILS and error.stderr:
+            print(error.stderr.decode(errors="replace").rstrip(), file=sys.stderr)
+    except (ValueError, EOFError, OSError, KeyError, tarfile.TarError) as error:
+        progress("Could not read or validate the required data.")
+        if DETAILS:
+            print(error, file=sys.stderr)
+    except KeyboardInterrupt:
+        progress("Operation cancelled.")
+    raise SystemExit(1)

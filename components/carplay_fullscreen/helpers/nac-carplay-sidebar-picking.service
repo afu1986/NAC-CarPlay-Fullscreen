@@ -1,0 +1,14 @@
+[Unit]
+Description=CarPlay WHD sidebar touch routing
+After=dlt.service
+
+[Service]
+Type=simple
+ExecStart=/opt/nac-carplay-fullscreen/foreground.sh
+ExecStopPost=/opt/nac-carplay-fullscreen/foreground.sh restore
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target
