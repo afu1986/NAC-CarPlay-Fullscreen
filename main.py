@@ -4,6 +4,7 @@
 import argparse
 import io
 import ipaddress
+import os
 import re
 import shlex
 import subprocess
@@ -22,6 +23,15 @@ from languages import LANGUAGES, MESSAGES
 HERE = Path(__file__).resolve().parent
 VERSION = "0.1.0"
 TITLE = "NAC CarPlay Fullscreen"
+LIME = "38;5;148"
+BANNER = r"""
+ ____    ____        _____           _
+|  _ \  / ___|      |_   _|   __ _  (_) __      __   __ _   _ __
+| | | | \___ \        | |    / _` | | | \ \ /\ / /  / _` | | '_ \
+| |_| |  ___) |  _    | |   | (_| | | |  \ V  V /  | (_| | | | | |
+|____/  |____/  (_)   |_|    \__,_| |_|   \_/\_/    \__,_| |_| |_|
+                      - Justin Tsai (afu1986)
+""".strip("\n")
 STAGE_PATTERN = r"/tmp/nac-oneclick\.[A-Za-z0-9]+"
 HOST_KEY_PATTERN = r"SHA256:[A-Za-z0-9+/]{43}"
 HARDWARE_ID_PATTERN = r"[0-9a-f]{64}"
@@ -64,6 +74,20 @@ class InstallerError(RuntimeError):
 
 def t(message, **values):
     return MESSAGES[LANG].get(message, message).format(**values)
+
+
+def neon(text, code):
+    if sys.stdout.isatty() and os.environ.get("TERM") != "dumb" and "NO_COLOR" not in os.environ:
+        return f"\x1b[{code}m{text}\x1b[0m"
+    return text
+
+
+def show_banner():
+    print(neon(f"{TITLE} v{VERSION}", f"1;{LIME}"))
+    print(neon(BANNER, f"1;{LIME}"))
+    print("NAC root with ESP32 > VLud open-my-nac  https://vlud.net/open-my-nac.html")
+    print("技術支援夥伴 [93法系技术工作室] [法系男神 Chunchai Chang]")
+    print(neon("----------------------- / / / -----------------------", LIME), flush=True)
 
 
 def progress(message, **values):
@@ -299,6 +323,8 @@ def arguments():
 
 def main():
     global DETAILS
+    if not {"-h", "--help", "--version"}.intersection(sys.argv[1:]):
+        show_banner()
     args = arguments()
     if args is None:
         return 0
