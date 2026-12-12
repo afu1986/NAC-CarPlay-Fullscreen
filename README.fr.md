@@ -33,6 +33,15 @@ python3 main.py --lang fr --check 192.168.1.100
 python3 main.py --lang fr --install 192.168.1.100
 ```
 
+<details>
+<summary>Voir un exemple d’installation simulée réussie</summary>
+
+L’installateur a été exécuté dans un environnement isolé, sans connexion à un véhicule.
+
+![Sortie du terminal en français lors d’une installation simulée](docs/images/terminal-fr.png)
+
+</details>
+
 - `--validate-payload` vérifie la recette locale et les auxiliaires. Ajoutez `--stock-root DIRECTORY`
   pour vérifier les fichiers générés à partir des originaux locaux, rangés selon leurs chemins sur le NAC.
 - `--check` contrôle la compatibilité et l’état de l’installation. `--install` vérifie une sauvegarde,

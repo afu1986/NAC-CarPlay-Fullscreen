@@ -28,6 +28,15 @@ python3 main.py --lang zh-TW --check 192.168.1.100
 python3 main.py --lang zh-TW --install 192.168.1.100
 ```
 
+<details>
+<summary>查看模擬安裝成功畫面</summary>
+
+工具在隔離環境執行，未連線至實車。
+
+![繁體中文模擬安裝的終端機輸出](docs/images/terminal-zh-TW.png)
+
+</details>
+
 - `--validate-payload` 離線校驗差異規格與隨附工具。
   若有對應原廠檔，依 NAC 原路徑存放於指定目錄，再加上 `--stock-root DIRECTORY` 驗證生成檔。
 - `--check` 檢查相容性與安裝狀態。`--install` 先校驗備份，再寫入、讀回校驗並重開。
