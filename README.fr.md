@@ -2,50 +2,54 @@
 
 [English](README.md) · Français · [繁體中文](README.zh-TW.md)
 
-Installateur SSH pour **Apple CarPlay** en plein écran 1920×720 sur **NAC EUR Wave 4 44.07.33.32 avec écran WHD 1920×720**. Le composant adapte la zone d’affichage de CarPlay, la visibilité des barres latérales et la gestion du tactile. **Android Auto est hors du périmètre pris en charge.**
+**Apple CarPlay** en plein écran, avec gestion des barres latérales et du tactile.
+Compatible avec **NAC EUR Wave 4 `44.07.33.32`** et un **écran WHD 1920×720**.
+**Android Auto est hors du périmètre.**
 
-## Compatibilité et limites connues
+## Installation
 
-- L’installateur vérifie la version exacte du micrologiciel, les empreintes SHA-256 des fichiers, le mode WHD et les montages en lecture seule attendus. Il s’arrête si un montage temporaire masque une cible ou si une ancienne modification est incompatible. Les autres versions, le NAC de banc sans version identifiée, RCC, les configurations CN et les autres écrans sont hors périmètre.
-- L’installateur vérifie 12 cibles. Il peut écrire 11 fichiers et contrôle l’empreinte d’origine du fichier partagé `ScreenAreas.ini`. Le dépôt contient les différences à appliquer et les auxiliaires tactiles. L’installateur lit les fichiers correspondants sur le NAC et contrôle les fichiers générés avant leur transfert temporaire.
-- Sur un véhicule, le plein écran a persisté après une coupure d’alimentation et l’image de la caméra de recul a gardé ses proportions habituelles. Les barres latérales d’origine peuvent disparaître à l’ouverture du menu d’origine ou lors d’un passage direct de CarPlay à la marche arrière. Au démarrage à froid, l’icône DS peut parfois rester visible en haut à gauche. Une petite rognure peut apparaître sur le bord droit de l’écran physique alors que la capture inclut cette zone. La cause reste à déterminer et les cibles tactiles près des bords restent à vérifier complètement.
+Utilisez macOS ou Linux, Python 3.9+, OpenSSH et un accès SSH autorisé au compte `root` du NAC.
+Garez le véhicule, maintenez une alimentation stable et vérifiez la clé d’hôte SSH à la première connexion.
 
-## Prérequis et installation
-
-Utilisez macOS ou Linux, Python 3.9+ et OpenSSH. L’outil utilise un accès SSH préexistant et autorisé au compte `root` du NAC. Garez le véhicule et assurez une alimentation stable pendant l’écriture et le redémarrage. À la première connexion, vérifiez l’empreinte de la clé d’hôte SSH avant de l’accepter.
-
-Pour connaître l’IPv4 actuelle, exécutez `ip -4 addr show scope global` dans votre terminal NAC existant. Saisissez l’adresse sans le préfixe réseau. Si plusieurs interfaces sont listées, consultez `ip route show default` pour identifier celle qui est utilisée.
-
-Exécutez ces commandes à la racine du dépôt. L’outil vous demande l’IPv4 du NAC si vous ne la fournissez pas.
+À la racine du dépôt, remplacez `192.168.1.100` par l’IPv4 actuelle du NAC.
 
 ```sh
 python3 main.py --lang fr --validate-payload
-python3 main.py --lang fr --check
-python3 main.py --lang fr --install
-```
-
-Pour indiquer l’adresse directement, remplacez l’exemple `192.168.1.100` par l’IPv4 actuelle de votre NAC.
-
-```sh
 python3 main.py --lang fr --check 192.168.1.100
 python3 main.py --lang fr --install 192.168.1.100
 ```
 
-- En mode interactif, omettez `--lang` pour afficher le menu des langues. Utilisez `--lang en`, `--lang fr` ou `--lang zh-TW` pour choisir directement. Le choix s’applique à l’interface de l’outil. OpenSSH et les diagnostics système peuvent conserver leur langue.
-- `--validate-payload` contrôle hors ligne la structure de la recette et les empreintes des auxiliaires fournis. Avec `--stock-root DIRECTORY`, il contrôle aussi les empreintes des fichiers générés à partir des originaux locaux placés sous ce répertoire selon leurs chemins sur le NAC, par exemple `DIRECTORY/usr/lib/ovip/…`.
-- `--check` transfère et contrôle les fichiers dans un espace temporaire. `--install` vérifie une sauvegarde locale avant d’écrire, contrôle les cibles modifiées et redémarre le NAC. Utilisez `--no-reboot` pour redémarrer manuellement. Après redémarrage, relancez `--check` avec l’IPv4 actuelle et vérifiez à l’arrêt le tactile de CarPlay, le menu d’origine et la caméra.
-- `--details` affiche des diagnostics supplémentaires. Si la vérification du redémarrage expire, relevez l’IPv4 actuelle et relancez `--check` avant une nouvelle tentative.
+- `--validate-payload` vérifie la recette locale et les auxiliaires. Ajoutez `--stock-root DIRECTORY`
+  pour vérifier les fichiers générés à partir des originaux locaux, rangés selon leurs chemins sur le NAC.
+- `--check` contrôle la compatibilité et l’état de l’installation. `--install` vérifie une sauvegarde,
+  écrit et contrôle les fichiers, puis redémarre le NAC. Utilisez `--no-reboot` pour redémarrer manuellement.
+- En mode interactif, omettez `--lang` pour afficher le menu ou choisissez `en`, `fr` ou `zh-TW`.
+  Si vous omettez l’IPv4, l’outil vous la demande.
+
+Dans le terminal du NAC, utilisez `ip -4 addr show scope global` pour relever l’adresse sans la longueur du préfixe.
+Si plusieurs interfaces apparaissent, utilisez `ip route show default`.
+Après le redémarrage, lancez `--check` avec l’IPv4 actuelle et vérifiez à l’arrêt le tactile de CarPlay,
+le menu d’origine et la caméra de recul. Utilisez `--details` pour afficher plus de diagnostics.
+
+## Limites connues
+
+- L’outil vérifie le micrologiciel, l’écran, les empreintes et les montages. Les autres versions ou écrans,
+  RCC et les configurations CN sont hors périmètre. Un fichier incompatible ou masqué par un montage bloque l’installation.
+- L’outil vérifie 12 cibles et peut en modifier 11. Le fichier partagé `ScreenAreas.ini` doit garder son empreinte d’origine.
+- Sur un véhicule, le plein écran a persisté après une coupure d’alimentation et l’image de recul a gardé ses proportions.
+  Les barres d’origine peuvent disparaître à l’ouverture du menu d’origine ou en passant directement de CarPlay à la marche arrière.
+- L’icône DS peut rester affichée après un démarrage à froid. Le bord droit de l’écran peut être légèrement rogné,
+  même si la capture est complète. Les zones tactiles près des bords restent à vérifier.
 
 ## Restauration
 
-Conservez en privé le dossier complet indiqué après la sauvegarde, sous `nac-installer-backups/`. Il contient des fichiers d’origine et des identifiants de l’appareil. Utilisez la même version de l’installateur et une sauvegarde de ce même NAC physique. La restauration vérifie le manifeste, les empreintes de l’archive, la clé d’hôte SSH et l’identité de l’interface réseau d’origine.
+Conservez en privé le dossier complet indiqué sous `nac-installer-backups/`.
+Utilisez la version de l’installateur qui a créé la sauvegarde et le même NAC physique.
 
 ```sh
 python3 main.py --lang fr --restore "/chemin/vers/la/sauvegarde" 192.168.1.100
 ```
 
-Redémarrez le NAC après la restauration, puis lancez `--check` et vérifiez l’interface. La restauration remet les fichiers gérés dans leur état d’avant l’installation. Pour les sauvegardes des versions précédentes du projet, utilisez l’installateur qui les a créées.
+Après la restauration, redémarrez le NAC et lancez `--check` avec l’IPv4 actuelle.
 
-## Structure du projet
-
-L’installateur fournit actuellement un seul composant. Consultez les [notes d’architecture](docs/components.fr.md) pour la proposition d’extension à plusieurs composants.
+[Architecture des composants](docs/components.fr.md)
