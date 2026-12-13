@@ -20,6 +20,8 @@
 需要 macOS 或 Linux、Python 3.9 以上、OpenSSH，以及已取得授權的 NAC `root` SSH 存取。
 首次連線時請核對 SSH 主機金鑰。
 
+Windows 使用者請在 WSL 的 Linux 終端執行 SSH 操作。原生 Windows Python 僅能進行離線校驗。
+
 在專案根目錄執行，將 `192.168.1.100` 換成 NAC 當下的 IPv4。
 
 ```sh

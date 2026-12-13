@@ -71,6 +71,7 @@ Verified pre-install backup at {path}.|Sauvegarde avant installation vérifiée 
 Rebooting the NAC.|Redémarrage du NAC.|正在重開 NAC。
 SSH operation failed (exit status {status}).|Échec de l’opération SSH (code {status}).|SSH 操作失敗（狀態碼 {status}）。
 Could not read or validate the required data.|Impossible de lire ou de valider les données requises.|無法讀取或驗證所需資料。
+SSH operations require macOS or Linux. On Windows, run the tool inside WSL.|Les opérations SSH nécessitent macOS ou Linux. Sous Windows, lancez l’outil depuis WSL.|SSH 操作需要 macOS 或 Linux。在 Windows 上請從 WSL 的 Linux 終端執行。
 Operation cancelled.|Opération annulée.|已取消操作。
 Could not read the verified SSH host key.|Impossible de lire la clé d’hôte SSH vérifiée.|無法讀取已驗證的 SSH 主機金鑰。
 The backup archive does not match its inventory.|L’archive de sauvegarde ne correspond pas à son inventaire.|備份封存與項目清單不符。

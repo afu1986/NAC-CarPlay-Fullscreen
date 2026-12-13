@@ -25,6 +25,8 @@ Compatible avec **NAC EUR Wave 4 `44.07.33.32`** et un **écran WHD 1920×720**.
 Utilisez macOS ou Linux, Python 3.9+, OpenSSH et un accès SSH autorisé au compte `root` du NAC.
 Vérifiez la clé d’hôte SSH à la première connexion.
 
+Sous Windows, utilisez un terminal Linux dans WSL pour les opérations SSH. Le Python natif de Windows permet uniquement la validation hors ligne.
+
 À la racine du dépôt, remplacez `192.168.1.100` par l’IPv4 actuelle du NAC.
 
 ```sh

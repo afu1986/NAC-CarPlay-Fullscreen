@@ -329,6 +329,8 @@ def main():
     if args is None:
         return 0
     DETAILS = args.details
+    if sys.platform == "win32" and not args.validate_payload:
+        raise InstallerError(t("SSH operations require macOS or Linux. On Windows, run the tool inside WSL."))
     targets = load_targets()
     if args.validate_payload:
         progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))

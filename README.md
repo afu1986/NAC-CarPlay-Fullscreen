@@ -24,6 +24,8 @@ Supports **NAC EUR Wave 4 `44.07.33.32`** with a **WHD 1920×720** panel.
 Use macOS or Linux, Python 3.9+, OpenSSH and existing authorized `root` SSH access to the NAC.
 Verify the SSH host key on first connection.
 
+On Windows, use a Linux terminal inside WSL for SSH operations. Native Windows Python supports offline validation only.
+
 From the repository root, replace `192.168.1.100` with the NAC’s current IPv4.
 
 ```sh
