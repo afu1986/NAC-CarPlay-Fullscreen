@@ -8,7 +8,7 @@
 
 ## 0.2.1
 
-- Adds a standalone Windows x64 EXE build and multilingual launcher using existing OpenSSH access. [Build source](https://github.com/afu1986/NAC-CarPlay-Fullscreen/commit/a2f5ab0)
+- Adds a standalone Windows x64 EXE build and multilingual launcher using existing OpenSSH access. Tagged previews are distributed through [GitHub Releases](https://github.com/afu1986/NAC-CarPlay-Fullscreen/releases). [Build source](https://github.com/afu1986/NAC-CarPlay-Fullscreen/commit/a2f5ab0)
 - Allows NAC firmware IDs in the `44.x.x.x` series to reach the compatibility checks.
 - Preserves SHA-256, WHD 1920×720 and mount checks. Vehicle testing covers EUR `44.07.33.32`. [Source change](https://github.com/afu1986/NAC-CarPlay-Fullscreen/commit/fca0106)
 

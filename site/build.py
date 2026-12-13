@@ -150,7 +150,7 @@ python3 main.py --lang {locale} --check --details 192.168.1.100</code></pre>
 <h3>{restore_title}</h3>
 <p>{restore_text}</p>
 <p><a href="{readme_url}">{escape(data['readme'])}</a> ·
-<a href="{REPO}/actions/workflows/windows-exe.yml">{escape(data['windows_download'])}</a></p>
+<a href="{REPO}/releases">{escape(data['windows_download'])}</a></p>
 <aside class="warning"><h3>{warn_title}</h3><p>{warn_text}</p></aside>
 </section>
 <section aria-labelledby="faq">
