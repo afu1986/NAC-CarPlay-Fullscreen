@@ -1,0 +1,68 @@
+{
+  "en": {
+    "title": "Fullscreen Apple CarPlay for PSA NAC Wave 4",
+    "description": "Check whether your PSA NAC Wave 4 with a WHD 1920×720 display can run fullscreen Apple CarPlay. Learn the requirements, SSH setup checks and restore process.",
+    "intro": "Expand the Apple CarPlay projection area on compatible Peugeot, Citroën and DS NAC head units. The tool uses existing authorized SSH access to check the configuration, verify a local backup and apply the fullscreen patch.",
+    "nav": ["Compatibility", "Quick start", "Questions"],
+    "repository": "View on GitHub",
+    "readme": "Full installation guide",
+    "readme_file": "README.md",
+    "diagram": ["CarPlay video area", "Factory video area", "Fullscreen video area", "Illustration of the declared video dimensions."],
+    "compatibility": ["Configuration", "Evidence", "EUR NAC Wave 4 44.07.33.32 with WHD 1920×720", "Fullscreen persisted after a power cycle on one vehicle. The reversing image kept its normal proportions.", "Other NAC 44.x.x.x with WHD 1920×720", "Eligible for a check. All file hashes and mounts must match. Vehicle behavior is unverified.", "NAC 42.x, other panels, RCC, IVI and Android Auto", "Outside the scope of the installer."],
+    "start": ["Use macOS, Linux or Windows with Python 3.9+ and OpenSSH. Windows uses direct SSH on port 22 and authentication without repeated prompts. Windows installation and restore still need vehicle testing.", "Use authorized root SSH access and verify the host key. From the project directory, replace the example IP with your NAC’s current address and run these checks.", "Only proceed to installation when the checks pass. Work while parked with stable power. Keep the complete verified backup in private storage."],
+    "restore": ["Backup and restore", "Use the backup from the same physical NAC and the installer version that created it. Restore over SSH, reboot, then run the compatibility check again."],
+    "warning": ["Before writing to the head unit", "Check local rules and relevant warranty or insurance terms. An interrupted write or incompatible setup can disable display or touch, cause boot loops, or leave the NAC unusable. SSH restore requires a bootable and reachable NAC."],
+    "faq": [
+      ["Will this work on my Peugeot 508?", "Vehicle model alone cannot establish compatibility. Identify the actual head unit, firmware, panel and file state, then run the check."],
+      ["What do the checks validate?", "The offline check validates bundled assets. The NAC check verifies firmware metadata, WHD mode, file hashes and storage layout without installing the patch."],
+      ["What if the check fails?", "Stop before writing. Confirm the IP and authorized SSH access, run with --details and share only redacted output. A different file hash or mount requires investigation."],
+      ["What should I check after installation?", "While parked, test CarPlay touch, the factory menu and reversing display. Factory sidebars can disappear during some transitions. The DS icon and physical right edge can also show irregularities."]
+    ],
+    "footer": "Independent community project. Apple CarPlay and vehicle brand names identify compatibility context.",
+    "skip": "Skip to content"
+  },
+  "fr": {
+    "title": "Apple CarPlay en plein écran sur NAC Wave 4 PSA",
+    "description": "Vérifiez la compatibilité de votre NAC Wave 4 et de son écran WHD 1920×720 avec CarPlay plein écran. Prérequis SSH, installation et restauration.",
+    "intro": "Agrandissez la zone de projection Apple CarPlay des NAC compatibles de Peugeot, Citroën et DS. L’outil utilise votre accès SSH autorisé pour contrôler la configuration, vérifier une sauvegarde locale et appliquer la modification.",
+    "nav": ["Compatibilité", "Démarrage", "Questions fréquentes"],
+    "repository": "Voir sur GitHub",
+    "readme": "Guide d’installation complet",
+    "readme_file": "README.fr.md",
+    "diagram": ["Zone vidéo CarPlay", "Zone vidéo d’origine", "Zone vidéo plein écran", "Schéma des dimensions vidéo déclarées."],
+    "compatibility": ["Configuration", "Validation", "NAC EUR Wave 4 44.07.33.32, écran WHD 1920×720", "Sur un véhicule, le plein écran a persisté après une coupure d’alimentation. L’image de recul a gardé ses proportions.", "Autre NAC 44.x.x.x, écran WHD 1920×720", "Contrôle possible si toutes les empreintes et les montages correspondent. Comportement sur véhicule non vérifié.", "NAC 42.x, autre écran, RCC, IVI et Android Auto", "Hors du périmètre de l’installateur."],
+    "start": ["Utilisez macOS, Linux ou Windows avec Python 3.9+ et OpenSSH. Sous Windows, prévoyez une connexion SSH directe sur le port 22 et une authentification sans demandes répétées. L’installation et la restauration sous Windows restent à essayer sur véhicule.", "Utilisez un accès SSH root autorisé et vérifiez la clé d’hôte. Dans le dossier du projet, remplacez l’IP d’exemple par celle du NAC.", "Installez après réussite des contrôles. Intervenez véhicule à l’arrêt, avec une alimentation stable. Conservez la sauvegarde complète et vérifiée en privé."],
+    "restore": ["Sauvegarde et restauration", "Utilisez la sauvegarde du même NAC physique et la version de l’outil qui l’a créée. Restaurez via SSH, redémarrez, puis relancez le contrôle de compatibilité."],
+    "warning": ["Avant toute écriture sur le NAC", "Vérifiez les règles locales et les conditions de garantie ou d’assurance applicables. Une écriture interrompue ou une configuration incompatible peut rendre l’écran, le tactile ou le NAC inutilisable. La restauration SSH nécessite un NAC capable de démarrer et accessible."],
+    "faq": [
+      ["Est-ce compatible avec ma Peugeot 508 ?", "Le modèle de la voiture ne suffit pas. Identifiez le NAC, le micrologiciel et l’écran, puis vérifiez les fichiers avec l’outil."],
+      ["Que contrôlent les commandes ?", "La validation hors ligne contrôle les ressources fournies. Le contrôle du NAC vérifie le micrologiciel, le mode WHD, les empreintes et les montages avant toute installation."],
+      ["Que faire si un contrôle échoue ?", "Arrêtez avant d’écrire. Vérifiez l’adresse IP et l’accès SSH autorisé. Lancez le contrôle avec --details et partagez uniquement un extrait anonymisé."],
+      ["Que vérifier après l’installation ?", "À l’arrêt, testez le tactile de CarPlay, le menu d’origine et l’image de recul. Les bandeaux peuvent disparaître lors de certaines transitions. L’icône DS et le bord droit de l’écran peuvent présenter des anomalies."]
+    ],
+    "footer": "Projet communautaire indépendant. Les noms Apple CarPlay et les marques automobiles servent à décrire le contexte de compatibilité.",
+    "skip": "Aller au contenu"
+  },
+  "zh-TW": {
+    "title": "PSA NAC Wave 4 車機 Apple CarPlay 滿版",
+    "description": "了解 PSA NAC Wave 4 車機與 WHD 1920×720 螢幕如何檢查 Apple CarPlay 全螢幕相容性，並查看 SSH、安裝備份與還原方式。",
+    "intro": "擴展相容 Peugeot 寶獅、Citroën 雪鐵龍及 DS NAC 車機的 Apple CarPlay 投影區域。工具透過既有授權 SSH 存取核對車機配置，校驗本機備份，再套用滿版修正。",
+    "nav": ["相容性", "快速開始", "常見問題"],
+    "repository": "查看 GitHub 專案",
+    "readme": "完整安裝指南",
+    "readme_file": "README.zh-TW.md",
+    "diagram": ["CarPlay 投影範圍", "原廠投影區域", "滿版投影區域", "CarPlay 宣告視訊尺寸示意圖。"],
+    "compatibility": ["車機配置", "驗證狀態", "EUR NAC Wave 4 44.07.33.32、WHD 1920×720", "一台實車確認斷電後仍是滿版，倒車影像比例正常。", "其他 NAC 44.x.x.x、WHD 1920×720", "可執行檢查，須通過檔案雜湊及掛載校驗。實車表現未驗證。", "NAC 42.x、非 WHD 面板、RCC、IVI 和 Android Auto", "超出本工具的適用範圍。"],
+    "start": ["使用 macOS、Linux 或 Windows、Python 3.9 以上及 OpenSSH。Windows 需要以連接埠 22 直接連線，且驗證可在不反覆提示下完成。Windows 安裝與還原仍待實車驗證。", "使用已授權的 root SSH，首次連線時核對主機金鑰。在專案根目錄將範例 IP 換成車機目前的位址。", "通過檢查後再安裝。請將車輛停妥、保持供電穩定，並私下保存完整且已校驗的備份。"],
+    "restore": ["備份與還原", "使用同一台實體 NAC 的備份與建立備份時的安裝器版本。透過 SSH 還原後重開 NAC，再執行相容性檢查。"],
+    "warning": ["寫入車機前", "先查閱當地法規及適用的保固、保險條款。寫入中斷或配置不相容可能使畫面、觸控或車機失效。車機須能開機並接受 SSH，工具才能還原。"],
+    "faq": [
+      ["我的 Peugeot 508 可以滿版嗎？", "單靠車型無法判定。請確認實際 NAC、韌體、面板規格，再執行檔案相容性檢查。"],
+      ["檢查指令會做什麼？", "離線校驗會檢查隨附資源。車機檢查會核對韌體、WHD 模式、檔案雜湊和掛載配置，無須安裝修正。"],
+      ["檢查失敗怎麼辦？", "先停止寫入。確認 IP 及原有的 SSH 存取，用 --details 重跑檢查，回報時只貼已隱去個資的輸出。"],
+      ["安裝後要驗證哪些功能？", "停妥後測試 CarPlay 觸控、原廠菜單及倒車畫面。某些轉場可能使側欄消失，也可能有 DS 圖示殘留或實體右緣裁切。"]
+    ],
+    "footer": "社群獨立專案。Apple CarPlay 及車廠名稱用於說明相容性。",
+    "skip": "跳至主要內容"
+  }
+}
