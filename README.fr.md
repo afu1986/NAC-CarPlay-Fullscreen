@@ -2,10 +2,17 @@
 
 [English](README.md) · Français · [繁體中文](README.zh-TW.md)
 
-**Apple CarPlay** en plein écran, avec gestion des barres latérales et du tactile.
-Accepte les **NAC Wave 4 `44.x.x.x`** avec un **écran WHD 1920×720** si les empreintes des fichiers et les montages correspondent.
-**Les essais sur véhicule portent uniquement sur la version EUR `44.07.33.32`.**
-**Android Auto est hors du périmètre.**
+Outil SSH indépendant pour afficher **Apple CarPlay en plein écran sur un NAC Wave 4 PSA** équipé d’un **écran WHD 1920×720**. Il étend la zone vidéo CarPlay de 1200×720 à 1920×720, adapte les bandeaux latéraux et le tactile, vérifie la compatibilité puis sauvegarde les fichiers avant l’écriture.
+
+Sur Peugeot, Citroën ou DS, identifiez le système multimédia et l’écran. Le nom du véhicule, même Peugeot 508, ne suffit pas à établir la compatibilité. Le projet est indépendant d’Apple et des constructeurs.
+
+[Compatibilité et essais](docs/compatibility.md) · [Installation](#installation) · [Limites connues](#limites-connues) · [Restauration](#restauration)
+
+| Configuration | État |
+| --- | --- |
+| NAC EUR Wave 4 `44.07.33.32`, WHD 1920×720 | Modification plein écran essayée sur un véhicule. |
+| Autre NAC `44.x.x.x`, WHD 1920×720 | Vérification possible si les empreintes SHA-256 et les montages correspondent. Comportement sur véhicule non vérifié. |
+| NAC `42.x`, écran non-WHD, RCC, IVI ou Android Auto | Hors du périmètre de l’outil. |
 
 > [!WARNING]
 > **À lire avant de modifier votre NAC.**
@@ -56,7 +63,16 @@ le menu d’origine et la caméra de recul. Utilisez `--details` pour afficher p
 
 ### Aperçu de l’exécution
 
+Installation simulée avec le véritable outil en ligne de commande.
+
 ![Aperçu du terminal en français](docs/images/terminal-fr.png)
+
+## En cas de problème
+
+- **Mon véhicule est-il compatible ?** Identifiez le micrologiciel et l’écran, puis lancez `--check --details`. Un résultat positif valide les contrôles de l’outil. Il ne constitue pas un essai sur véhicule.
+- **Une empreinte ou un montage diffère.** Arrêtez et signalez la configuration. Une version identique peut correspondre à des fichiers différents.
+- **La connexion SSH échoue.** Vérifiez l’IP du NAC et l’accès SSH autorisé. Sous Windows, vérifiez la présence de `ssh.exe` et `ssh-keyscan.exe`.
+- **Un service ou le redémarrage échoue.** Conservez toute la sauvegarde, relevez l’IP actuelle et lancez `--check --details` avant de réessayer.
 
 ## Limites connues
 
@@ -79,4 +95,8 @@ python3 main.py --lang fr --restore "/chemin/vers/la/sauvegarde" 192.168.1.100
 
 Après la restauration, redémarrez le NAC et lancez `--check` avec l’IPv4 actuelle.
 
-[Architecture des composants](docs/components.fr.md)
+## Projet et contributions
+
+Utilisez les [tickets GitHub](https://github.com/afu1986/NAC-CarPlay-Fullscreen/issues/new/choose) pour signaler une configuration, un problème ou une idée. Consultez le [guide de contribution](CONTRIBUTING.md), la [politique de sécurité](SECURITY.md), le [journal des changements](CHANGELOG.md) et les [notes d’architecture](docs/components.fr.md).
+
+Projet maintenu par Justin Tsai (`afu1986`). Le dépôt ne contient actuellement aucun fichier de licence. Adressez les demandes de réutilisation au responsable du projet et respectez les droits des tiers.

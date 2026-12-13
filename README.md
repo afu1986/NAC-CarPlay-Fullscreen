@@ -2,10 +2,17 @@
 
 English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 
-Fullscreen **Apple CarPlay** with sidebar and touch switching.
-Accepts **NAC Wave 4 `44.x.x.x`** with a **WHD 1920×720** panel when the verified file hashes and storage layout match.
-**Vehicle testing covers EUR `44.07.33.32` only.**
-**Android Auto is unsupported.**
+An independent SSH installer for **fullscreen Apple CarPlay on PSA NAC Wave 4** head units with a **WHD 1920×720** display. It expands CarPlay from a 1200×720 video area to 1920×720, adjusts sidebar visibility and touch switching, and checks compatibility before backing up and writing files.
+
+Peugeot, Citroën and DS drivers should identify the head unit and screen before using this tool. A model name such as Peugeot 508 does not establish compatibility. The project is independent of Apple and the vehicle manufacturers.
+
+[Compatibility evidence](docs/compatibility.md) · [Installation](#install) · [Known limits](#known-limits) · [Restore](#restore)
+
+| Configuration | Status |
+| --- | --- |
+| EUR Wave 4 `44.07.33.32`, WHD 1920×720 | Fullscreen patch tested on one vehicle. |
+| Other NAC `44.x.x.x`, WHD 1920×720 | Can be checked. Matching SHA-256 and storage layout are required. Vehicle behavior is unverified. |
+| NAC `42.x`, non-WHD panels, RCC, IVI or Android Auto | Outside the installer’s scope. |
 
 > [!WARNING]
 > **Read before modifying your NAC.**
@@ -55,7 +62,16 @@ Use `--details` for extra diagnostics.
 
 ### Execution preview
 
+Simulated installation using the actual CLI.
+
 ![English terminal preview](docs/images/terminal-en.png)
+
+## Troubleshooting
+
+- **Can my car run this?** Identify the NAC firmware family and panel, then run `--check --details`. Passing the check confirms the conditions the installer checks. It does not establish vehicle test coverage.
+- **A hash or mount does not match.** Stop and report the device configuration. A matching firmware number alone cannot identify the exact files installed on the unit.
+- **SSH fails.** Confirm the NAC IP and your existing authorized SSH access before retrying. On Windows, check that both `ssh.exe` and `ssh-keyscan.exe` are available.
+- **The tool reports a service or reboot failure.** Keep the complete backup, confirm the current IP, and run `--check --details` before retrying installation.
 
 ## Known limits
 
@@ -78,4 +94,8 @@ python3 main.py --lang en --restore "/path/to/your/backup" 192.168.1.100
 
 After restoring, reboot and run `--check` with the current IPv4.
 
-[Component architecture](docs/components.md)
+## Project and contributions
+
+Report a configuration, a reproducible problem or a feature request through [Issues](https://github.com/afu1986/NAC-CarPlay-Fullscreen/issues/new/choose). See the [contribution guidelines](CONTRIBUTING.md), [security reporting instructions](SECURITY.md), [changelog](CHANGELOG.md) and [architecture notes](docs/components.md).
+
+Maintained by Justin Tsai (`afu1986`). The repository currently has no license file. Ask the maintainer about reuse and respect third-party rights.

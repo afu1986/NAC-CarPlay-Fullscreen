@@ -1,0 +1,21 @@
+# Changelog
+
+## Unreleased
+
+- Prepared multilingual project documentation, contribution and compatibility reports, and a static project website.
+- The installer workflow and patch profile retain the same behavior.
+
+## 0.2.1
+
+- Allows NAC firmware IDs in the `44.x.x.x` series to reach the compatibility checks.
+- Preserves SHA-256, WHD 1920×720 and mount checks. Vehicle testing covers EUR `44.07.33.32`. [Source change](https://github.com/afu1986/NAC-CarPlay-Fullscreen/commit/fca0106)
+
+## 0.2.0
+
+- Adds a native Windows OpenSSH transport with host-key and device identity checks on reconnect.
+- Windows installation and restore remain a preview pending tests on a vehicle. [Source change](https://github.com/afu1986/NAC-CarPlay-Fullscreen/commit/ed6e5a5)
+
+## 0.1.0
+
+- Initial Python installer for CarPlay fullscreen, sidebar/touch switching, verified backup and same-unit restore.
+- Includes English, French and Traditional Chinese interfaces and documentation. [Initial commit](https://github.com/afu1986/NAC-CarPlay-Fullscreen/commit/dec4a55)

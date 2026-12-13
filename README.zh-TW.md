@@ -2,9 +2,17 @@
 
 [English](README.md) · [Français](README.fr.md) · 繁體中文
 
-接受 **NAC Wave 4 `44.x.x.x`**、**WHD 1920×720** 面板，檔案雜湊與掛載配置須相符。
-**目前僅在 EUR `44.07.33.32` 實車測試。**
-提供 **Apple CarPlay** 滿版、側欄與觸控切換。**未包含 Android Auto。**
+這是供 **PSA NAC Wave 4 車機**使用的獨立 SSH 工具，可將 **Apple CarPlay** 投影範圍從 1200×720 擴展至 **WHD 1920×720 全螢幕**，並調整側欄顯示及觸控切換。寫入前會檢查相容性並校驗備份。
+
+Peugeot 寶獅、Citroën 雪鐵龍和 DS 車主請先確認車機和面板規格。僅憑 Peugeot 508 等車型名稱無法判定相容性。本專案由社群獨立維護。
+
+[相容性與測試紀錄](docs/compatibility.md) · [安裝](#安裝) · [已知限制](#已知限制) · [還原](#還原)
+
+| 設備與版本 | 狀態 |
+| --- | --- |
+| EUR NAC Wave 4 `44.07.33.32`、WHD 1920×720 | 滿版修正已在一台車實測。 |
+| 其他 NAC `44.x.x.x`、WHD 1920×720 | 可執行檢查，須通過 SHA-256 及掛載核對。實車結果未驗證。 |
+| NAC `42.x`、非 WHD 面板、RCC、IVI 或 Android Auto | 超出本工具的適用範圍。 |
 
 > [!WARNING]
 > **修改 NAC 前請先閱讀。**
@@ -51,7 +59,16 @@ python3 main.py --lang zh-TW --install 192.168.1.100
 
 ### 執行預覽
 
+以下為實際 CLI 的模擬安裝輸出。
+
 ![繁體中文終端機執行預覽](docs/images/terminal-zh-TW.png)
+
+## 常見問題
+
+- **我的車可以用嗎？** 確認韌體系列和面板後執行 `--check --details`。通過代表程式核對項目符合，實車表現仍要依驗證紀錄判斷。
+- **雜湊或掛載不符。** 先停止並回報配置。同一個韌體版號有可能對應不同檔案。
+- **SSH 連不上。** 確認 NAC 當下的 IP 和既有授權 SSH 存取。Windows 可先確認 `ssh.exe`、`ssh-keyscan.exe` 都能執行。
+- **服務或重開失敗。** 保留完整備份，查詢目前的 IP，先執行 `--check --details` 再決定是否重試。
 
 ## 已知限制
 
@@ -72,4 +89,8 @@ python3 main.py --lang zh-TW --restore "/你的備份路徑" 192.168.1.100
 
 還原後重開 NAC，再以當下 IPv4 執行 `--check`。
 
-[元件架構](docs/components.zh-TW.md)
+## 專案與貢獻
+
+可透過 [GitHub Issues](https://github.com/afu1986/NAC-CarPlay-Fullscreen/issues/new/choose) 回報相容性、問題或提出功能建議。另見[貢獻指引](CONTRIBUTING.md)、[安全問題回報](SECURITY.md)、[更新紀錄](CHANGELOG.md)與[元件架構](docs/components.zh-TW.md)。
+
+由 Justin Tsai（`afu1986`）維護。儲存庫目前尚未附授權檔。若要再利用，請先詢問維護者並遵守第三方權利。
