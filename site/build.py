@@ -54,6 +54,11 @@ def page(locale, data, verification, version):
     structured_json = json.dumps(structured, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     meta = f'<meta name="google-site-verification" content="{escape(verification, quote=True)}">' if verification and not route else ""
     labels = [escape(item) for item in data["nav"]]
+    language_label, footer_label = {
+        "en": ("Languages", "Project links"),
+        "fr": ("Langues", "Liens du projet"),
+        "zh-TW": ("語言", "專案連結"),
+    }[locale]
     diagram_title, stock, expanded, caption = map(escape, data["diagram"])
     headers = list(map(escape, data["compatibility"][:2]))
     rows = data["compatibility"][2:]
@@ -66,12 +71,12 @@ def page(locale, data, verification, version):
     warn_title, warn_text = map(escape, data["warning"])
     faq = "\n".join(f"<h3>{escape(question)}</h3><p>{escape(answer)}</p>" for question, answer in data["faq"])
     readme_url = f'{REPO}/blob/main/{data["readme_file"]}'
-    return f"""<!doctype html>
+    return f"""<!DOCTYPE html>
 <html lang="{locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} | {NAME}</title>
+<title>{title}</title>
 <meta name="description" content="{description}">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="{url}">
@@ -101,7 +106,7 @@ def page(locale, data, verification, version):
 <a class="skip" href="#main">{escape(data['skip'])}</a>
 <header><div class="wrap header">
 <a href="{local}">{NAME}</a>
-<nav aria-label="Languages">{' '.join(language_links)}</nav>
+<nav aria-label="{language_label}">{' '.join(language_links)}</nav>
 </div></header>
 <main id="main" class="wrap">
 <div class="hero">
@@ -151,7 +156,7 @@ python3 main.py --lang {locale} --check --details 192.168.1.100</code></pre>
 </main>
 <footer class="wrap">
 <span>{escape(data['footer'])} <small>v{escape(version)}</small></span>
-<nav><a href="{REPO}">{escape(data['repository'])}</a>
+<nav aria-label="{footer_label}"><a href="{REPO}">{escape(data['repository'])}</a>
 <a href="{REPO}/blob/main/CHANGELOG.md">Changelog</a></nav>
 </footer>
 </body>
@@ -171,7 +176,7 @@ def build(destination, verification=""):
         (folder / "index.html").write_text(page(locale, locales[locale], verification, version), encoding="utf-8")
         SubElement(SubElement(sitemap, "url"), "loc").text = BASE + route
     ElementTree(sitemap).write(destination / "sitemap.xml", encoding="utf-8", xml_declaration=True)
-    (destination / "404.html").write_text(f"""<!doctype html>
+    (destination / "404.html").write_text(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | {NAME}</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="{BASE}assets/site.css"></head>
