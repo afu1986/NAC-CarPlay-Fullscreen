@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Adds the GPL-2.0-only license and credits open-my-nac for preliminary NAC SSH setup.
 - Prepared multilingual project documentation, contribution and compatibility reports, and a static project website.
 - The installer workflow and patch profile retain the same behavior.
 

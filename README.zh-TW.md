@@ -93,4 +93,10 @@ python3 main.py --lang zh-TW --restore "/你的備份路徑" 192.168.1.100
 
 可透過 [GitHub Issues](https://github.com/afu1986/NAC-CarPlay-Fullscreen/issues/new/choose) 回報相容性、問題或提出功能建議。另見[貢獻指引](CONTRIBUTING.md)、[安全問題回報](SECURITY.md)、[更新紀錄](CHANGELOG.md)與[元件架構](docs/components.zh-TW.md)。
 
-由 Justin Tsai（`afu1986`）維護。儲存庫目前尚未附授權檔。若要再利用，請先詢問維護者並遵守第三方權利。
+由 Justin Tsai（`afu1986`）維護。
+
+## 前導專案與授權
+
+[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) 是準備 NAC SSH 存取的前導專案。NAC 滿版 CarPlay 以既有授權的 `root` SSH 存取為起點，負責套用修正及還原。
+
+**授權** · [GPL-2.0-only](LICENSE)。第三方素材和原廠韌體依各自的權利條款。

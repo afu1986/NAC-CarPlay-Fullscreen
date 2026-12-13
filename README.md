@@ -98,4 +98,10 @@ After restoring, reboot and run `--check` with the current IPv4.
 
 Report a configuration, a reproducible problem or a feature request through [Issues](https://github.com/afu1986/NAC-CarPlay-Fullscreen/issues/new/choose). See the [contribution guidelines](CONTRIBUTING.md), [security reporting instructions](SECURITY.md), [changelog](CHANGELOG.md) and [architecture notes](docs/components.md).
 
-Maintained by Justin Tsai (`afu1986`). The repository currently has no license file. Ask the maintainer about reuse and respect third-party rights.
+Maintained by Justin Tsai (`afu1986`).
+
+## Credits and license
+
+[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) covers the preliminary NAC SSH setup. NAC CarPlay Fullscreen starts with existing authorized `root` SSH access and handles the CarPlay patch and restore.
+
+**License** · [GPL-2.0-only](LICENSE). Third-party materials and factory firmware remain subject to their respective terms.

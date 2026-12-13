@@ -7,7 +7,7 @@ import sys
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
-from build import BASE, REPO, ROUTES, SOCIAL
+from build import BASE, LICENSE_URL, REPO, ROUTES, SOCIAL, UPSTREAM
 
 
 class Page(HTMLParser):
@@ -56,6 +56,9 @@ def validate(directory):
         assert len(page.schema) == 1, file
         graph = {node["@type"]: node for node in page.schema[0]["@graph"]}
         assert graph["SoftwareSourceCode"]["codeRepository"] == REPO, file
+        assert graph["SoftwareSourceCode"]["license"] == LICENSE_URL, file
+        assert {"href": LICENSE_URL, "rel": "license"} in page.tags["a"], file
+        assert {"href": UPSTREAM} in page.tags["a"], file
         assert graph["WebPage"]["url"] == urls[locale] and graph["WebPage"]["inLanguage"] == locale, file
         assert graph["WebPage"]["about"]["@id"] == graph["SoftwareSourceCode"]["@id"], file
         for tag in page.tags["a"] + page.tags["link"]:

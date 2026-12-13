@@ -14,6 +14,8 @@ REPO = "https://github.com/afu1986/NAC-CarPlay-Fullscreen"
 ROUTES = {"en": ("", "English"), "fr": ("fr/", "Français"), "zh-TW": ("zh-tw/", "繁體中文")}
 SOCIAL = "assets/nac-carplay-fullscreen-social.png"
 NAME = "NAC CarPlay Fullscreen"
+UPSTREAM = "https://github.com/ludwig-v/open-my-nac"
+LICENSE_URL = f"{REPO}/blob/main/LICENSE"
 
 
 def installer_version():
@@ -44,7 +46,8 @@ def page(locale, data, verification, version):
         "@context": "https://schema.org",
         "@graph": [
             {"@type": "SoftwareSourceCode", "@id": BASE + "#project", "name": NAME, "codeRepository": REPO,
-             "programmingLanguage": "Python", "softwareVersion": version, "description": data["intro"]},
+             "programmingLanguage": "Python", "softwareVersion": version, "description": data["intro"],
+             "license": LICENSE_URL},
             {"@type": "WebSite", "@id": BASE + "#website", "url": BASE, "name": NAME, "inLanguage": list(ROUTES)},
             {"@type": "WebPage", "@id": url + "#page", "url": url, "name": data["title"],
              "description": data["description"], "inLanguage": locale, "isPartOf": {"@id": BASE + "#website"},
@@ -70,6 +73,7 @@ def page(locale, data, verification, version):
     restore_title, restore_text = map(escape, data["restore"])
     warn_title, warn_text = map(escape, data["warning"])
     faq = "\n".join(f"<h3>{escape(question)}</h3><p>{escape(answer)}</p>" for question, answer in data["faq"])
+    credits_title, upstream_label, ssh_note = map(escape, data["credits"])
     readme_url = f'{REPO}/blob/main/{data["readme_file"]}'
     return f"""<!DOCTYPE html>
 <html lang="{locale}">
@@ -152,6 +156,11 @@ python3 main.py --lang {locale} --check --details 192.168.1.100</code></pre>
 <section aria-labelledby="faq">
 <h2 id="faq">{labels[2]}</h2>
 {faq}
+</section>
+<section aria-labelledby="credits">
+<h2 id="credits">{credits_title}</h2>
+<p>{upstream_label} · <a href="{UPSTREAM}">ludwig-v/open-my-nac</a>. {ssh_note}</p>
+<p><a href="{LICENSE_URL}" rel="license">GPL-2.0-only</a></p>
 </section>
 </main>
 <footer class="wrap">

@@ -99,4 +99,10 @@ Après la restauration, redémarrez le NAC et lancez `--check` avec l’IPv4 act
 
 Utilisez les [tickets GitHub](https://github.com/afu1986/NAC-CarPlay-Fullscreen/issues/new/choose) pour signaler une configuration, un problème ou une idée. Consultez le [guide de contribution](CONTRIBUTING.md), la [politique de sécurité](SECURITY.md), le [journal des changements](CHANGELOG.md) et les [notes d’architecture](docs/components.fr.md).
 
-Projet maintenu par Justin Tsai (`afu1986`). Le dépôt ne contient actuellement aucun fichier de licence. Adressez les demandes de réutilisation au responsable du projet et respectez les droits des tiers.
+Projet maintenu par Justin Tsai (`afu1986`).
+
+## Préparation et licence
+
+[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) couvre l’étape préalable de préparation de l’accès SSH au NAC. NAC CarPlay Fullscreen utilise un accès SSH `root` déjà autorisé pour appliquer la modification CarPlay et restaurer les fichiers.
+
+**Licence** · [GPL-2.0-only](LICENSE). Les ressources tierces et le micrologiciel d’origine restent soumis à leurs conditions respectives.

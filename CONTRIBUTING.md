@@ -8,4 +8,4 @@ Start with the [compatibility notes](docs/compatibility.md) and the matching lan
 
 Run `python3 -m unittest discover -s tests` and `python3 main.py --validate-payload` for local verification. For a documentation change, update the affected locales and distinguish offline validation, simulation and vehicle testing.
 
-Keep original firmware, backups, VINs, MAC addresses, IP addresses, SSH keys, and private identifiers out of issues and commits. The repository currently has no license file. Discuss permission and provenance with the maintainer before contributing code, assets or material from other projects.
+Keep original firmware, backups, VINs, MAC addresses, IP addresses, SSH keys, and private identifiers out of issues and commits. Project code is distributed under [GPL-2.0-only](LICENSE). Confirm permission and provenance before contributing code, assets or material from other projects.
