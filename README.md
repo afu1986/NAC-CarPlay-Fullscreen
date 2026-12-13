@@ -21,10 +21,13 @@ Supports **NAC EUR Wave 4 `44.07.33.32`** with a **WHD 1920×720** panel.
 
 ## Install
 
-Use macOS or Linux, Python 3.9+, OpenSSH and existing authorized `root` SSH access to the NAC.
+Use macOS, Linux or Windows with Python 3.9+, OpenSSH and existing authorized `root` SSH access to the NAC.
 Verify the SSH host key on first connection.
 
-On Windows, use a Linux terminal inside WSL for SSH operations. Native Windows Python supports offline validation only.
+On Windows, use PowerShell with the **OpenSSH Client**. Native Windows uses direct SSH on port 22 and
+needs authentication that works without repeated prompts, such as an authorized key loaded in Windows `ssh-agent`.
+Start with `--check`. Native Windows installation and restore are in preview pending vehicle testing.
+If PowerShell uses the Python launcher, replace `python3` with `py -3`.
 
 From the repository root, replace `192.168.1.100` with the NAC’s current IPv4.
 

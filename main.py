@@ -2,11 +2,14 @@
 """Install the NAC CarPlay fullscreen component over an existing SSH login."""
 
 import argparse
+import base64
+import hashlib
 import io
 import ipaddress
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -21,7 +24,7 @@ from components.carplay_fullscreen.profile import (
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 TITLE = "NAC CarPlay Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -35,6 +38,13 @@ BANNER = r"""
 STAGE_PATTERN = r"/tmp/nac-oneclick\.[A-Za-z0-9]+"
 HOST_KEY_PATTERN = r"SHA256:[A-Za-z0-9+/]{43}"
 HARDWARE_ID_PATTERN = r"[0-9a-f]{64}"
+HARDWARE_ADDRESS_COMMAND = "cat /sys/class/net/unifi0/address"
+DEVICE_UNAVAILABLE_STATUS = 75
+DEVICE_CHANGED_STATUS = 76
+DEVICE_STATUS_EVENTS = {
+    DEVICE_UNAVAILABLE_STATUS: "DEVICE_UNAVAILABLE",
+    DEVICE_CHANGED_STATUS: "DEVICE_CHANGED",
+}
 LANG = "en"
 DETAILS = False
 
@@ -65,6 +75,8 @@ EVENTS = {
     "UNSUPPORTED_VERSION": "A NAC file differs from the supported states.",
     "DEPLOYMENT_BUSY": "Another deployment holds the NAC lock.",
     "CHANGED_SINCE_BACKUP": "A target changed after the backup was taken.",
+    "DEVICE_UNAVAILABLE": "The NAC factory network adapter identity is unavailable.",
+    "DEVICE_CHANGED": "The NAC network adapter identity changed between SSH connections.",
 }
 
 
@@ -126,25 +138,28 @@ class Connection:
              "-o", "StrictHostKeyChecking=ask", "-o", "ConnectTimeout=7",
              "-o", "ControlPersist=90", "-S", self.control, "-MNf", self.host], check=True
         )
-        match = re.search(
-            rf"^debug1: Server host key: [^\s]+ ({HOST_KEY_PATTERN})\s*$",
-            trace.read_text(encoding="utf-8", errors="replace"), re.MULTILINE,
-        )
-        if match is None:
-            raise InstallerError(t("Could not read the verified SSH host key."))
-        self.host_key = match[1]
+        _, self.host_key = verified_host_key(trace)
 
     def close(self):
         subprocess.run(["ssh", "-S", self.control, "-O", "exit", self.host],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
-    def command(self, command):
-        return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
-                "-o", "ConnectTimeout=7", "-S", self.control, self.host, command]
+    def command(self, command, *, reconnect=False):
+        options = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes"]
+        if reconnect:
+            options.extend(("-o", "ConnectTimeout=3"))
+        else:
+            options.extend(("-o", "ConnectTimeout=7", "-S", self.control))
+        return [*options, self.host, command]
 
     def run(self, command, *, data=None):
-        return subprocess.run(self.command(command), input=data, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, check=True).stdout
+        result = subprocess.run(self.command(command), input=data, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE)
+        code = DEVICE_STATUS_EVENTS.get(result.returncode)
+        if code and f"NAC_STATUS {code}".encode() in result.stderr.splitlines():
+            raise InstallerError(t(EVENTS[code]))
+        result.check_returncode()
+        return result.stdout
 
     def deploy(self, stage, mode):
         with tempfile.TemporaryFile() as result:
@@ -162,6 +177,101 @@ class Connection:
                     raise InstallerError(t("The NAC operation failed (exit status {status}).", status=status))
             result.seek(0)
             return result.read()
+
+
+def verified_host_key(trace):
+    match = re.search(
+        rf"^debug1: Server host key: (\S+) ({HOST_KEY_PATTERN})\s*$",
+        trace.read_text(encoding="utf-8", errors="replace"), re.MULTILINE,
+    )
+    if match is None:
+        raise InstallerError(t("Could not read the verified SSH host key."))
+    return match.groups()
+
+
+class WindowsConnection(Connection):
+    """Use fresh OpenSSH sessions pinned to the key and adapter checked at login."""
+
+    def __init__(self, host, control):
+        super().__init__(host, control)
+        self.address = host
+        self.adapter_address = None
+        self.known_hosts = control.with_name("nac-known-hosts")
+        self.options = ["ssh.exe", "-T", "-p", "22", "-o", "ControlMaster=no", "-o", "ControlPath=none"]
+
+    def open(self):
+        for executable in ("ssh.exe", "ssh-keyscan.exe"):
+            if shutil.which(executable) is None:
+                raise InstallerError(t("Install the Windows OpenSSH Client before connecting. Missing: {executable}.",
+                                       executable=executable))
+        trace = self.known_hosts.with_name("ssh-host-key.log")
+        result = subprocess.run(
+            [*self.options, "-v", "-E", str(trace), "-o", "BatchMode=no",
+             "-o", "StrictHostKeyChecking=ask", "-o", "FingerprintHash=sha256",
+             "-o", "ConnectTimeout=7", self.host, HARDWARE_ADDRESS_COMMAND],
+            stdout=subprocess.PIPE,
+        )
+        if result.returncode and DETAILS and trace.is_file():
+            lines = trace.read_text(encoding="utf-8", errors="replace").splitlines()
+            print("\n".join(lines[-8:]), file=sys.stderr)
+        result.check_returncode()
+        key_type, self.host_key = verified_host_key(trace)
+        self.adapter_address = parse_hardware_address(result.stdout)
+        scan_type = {"ssh-rsa": "rsa", "ssh-ed25519": "ed25519", "ssh-dss": "dsa"}.get(key_type)
+        if key_type in {"ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521"}:
+            scan_type = "ecdsa"
+        if scan_type is None:
+            raise InstallerError(t("This NAC SSH host key type is unsupported on Windows."))
+        scan = subprocess.run(
+            ["ssh-keyscan.exe", "-T", "5", "-p", "22", "-t", scan_type, self.address],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        for line in scan.stdout.splitlines():
+            fields = line.split()
+            if len(fields) != 3 or fields[1] != key_type.encode("ascii"):
+                continue
+            try:
+                key = base64.b64decode(fields[2], validate=True)
+            except ValueError:
+                continue
+            digest = base64.b64encode(hashlib.sha256(key).digest()).decode("ascii").rstrip("=")
+            if "SHA256:" + digest == self.host_key:
+                self.known_hosts.write_bytes(
+                    self.address.encode("ascii") + b" " + fields[1] + b" " + fields[2] + b"\n"
+                )
+                break
+        else:
+            raise InstallerError(t("Could not verify the Windows SSH host key for subsequent connections."))
+
+        try:
+            self.run("true")
+        except subprocess.CalledProcessError as error:
+            if DETAILS and error.stderr:
+                print(error.stderr.decode(errors="replace").rstrip(), file=sys.stderr)
+            raise InstallerError(t("Windows needs SSH access without repeated password prompts. "
+                                   "Load an authorized key into Windows ssh-agent, then try again.")) from error
+
+    def close(self):
+        # There is no persistent client process to stop.
+        pass
+
+    def command(self, command, *, reconnect=False):
+        # Different NAC units can present the same factory SSH host key.
+        # Check the adapter on the same session that runs the requested command.
+        guarded = (
+            f"if ! nac_adapter=$({HARDWARE_ADDRESS_COMMAND}) || [ -z \"$nac_adapter\" ]; then "
+            f"printf '%s\\n' 'NAC_STATUS DEVICE_UNAVAILABLE' >&2; exit {DEVICE_UNAVAILABLE_STATUS}; fi; "
+            f'if [ "$nac_adapter" != {shlex.quote(self.adapter_address)} ]; then '
+            f"printf '%s\\n' 'NAC_STATUS DEVICE_CHANGED' >&2; exit {DEVICE_CHANGED_STATUS}; fi; "
+            + command
+        )
+        pin = self.known_hosts.as_posix().replace("%", "%%")
+        return [
+            *self.options, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+            "-o", "UpdateHostKeys=no", "-o", f"HostKeyAlias={self.address}",
+            "-o", f'UserKnownHostsFile="{pin}"', "-o", f'GlobalKnownHostsFile="{pin}"',
+            "-o", f"ConnectTimeout={3 if reconnect else 7}", self.host, guarded,
+        ]
 
 
 def show_summary(report, count):
@@ -201,14 +311,19 @@ def parse_backup(directory, targets, profile_data):
         raise InstallerError(t("The backup contains an invalid service directory state."))
 
 
-def hardware_identity(connection):
-    address = connection.run("cat /sys/class/net/unifi0/address").decode().strip().lower()
+def parse_hardware_address(data):
+    address = data.decode(errors="replace").strip().lower()
     if not re.fullmatch(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", address):
         raise InstallerError(t("Could not read this NAC’s network adapter identity."))
     octets = bytes.fromhex(address.replace(":", ""))
     if octets == bytes(6) or octets[0] & 3:
         raise InstallerError(t("The NAC returned an invalid factory adapter identity."))
-    return sha(b"NAC-unifi0\0" + octets)
+    return address
+
+
+def hardware_identity(connection):
+    address = parse_hardware_address(connection.run(HARDWARE_ADDRESS_COMMAND))
+    return sha(b"NAC-unifi0\0" + bytes.fromhex(address.replace(":", "")))
 
 
 def verify_backup_device(directory, connection):
@@ -246,10 +361,11 @@ def wait_for_reboot(connection, previous):
     next_report = started
     while time.monotonic() < deadline:
         result = subprocess.run(
-            ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
-             "-o", "ConnectTimeout=3", connection.host, status],
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+            connection.command(status, reconnect=True),
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         )
+        if result.returncode == DEVICE_CHANGED_STATUS and b"NAC_STATUS DEVICE_CHANGED" in result.stderr.splitlines():
+            raise InstallerError(t(EVENTS["DEVICE_CHANGED"]))
         rows = result.stdout.decode(errors="replace").splitlines()
         if result.returncode == 0 and len(rows) == 5 and rows[0] != previous:
             if rows[1:] == ["enabled", "active", "active", "active"]:
@@ -329,8 +445,6 @@ def main():
     if args is None:
         return 0
     DETAILS = args.details
-    if sys.platform == "win32" and not args.validate_payload:
-        raise InstallerError(t("SSH operations require macOS or Linux. On Windows, run the tool inside WSL."))
     targets = load_targets()
     if args.validate_payload:
         progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
@@ -352,8 +466,10 @@ def main():
         raise InstallerError(t("Enter a valid NAC IPv4 address.")) from error
 
     backup_dir = args.restore.resolve() if args.restore else None
-    with tempfile.TemporaryDirectory(prefix="nac-ssh.", dir="/tmp") as temporary:
-        connection = Connection(host, Path(temporary) / "ctl")
+    windows = sys.platform == "win32"
+    connection_type = WindowsConnection if windows else Connection
+    with tempfile.TemporaryDirectory(prefix="nac-ssh.", dir=None if windows else "/tmp") as temporary:
+        connection = connection_type(host, Path(temporary) / "ctl")
         stage = None
         keep_remote = False
         try:
@@ -415,7 +531,12 @@ def main():
                 return 0
             previous = connection.run("cat /proc/sys/kernel/random/boot_id").decode().strip()
             progress("Rebooting the NAC.")
-            connection.run("export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket; sync; /sbin/reboot")
+            try:
+                connection.run("export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket; sync; /sbin/reboot")
+            except subprocess.CalledProcessError as error:
+                # A successful reboot can close SSH before the exit status arrives.
+                if error.returncode != 255:
+                    raise
             return 0 if wait_for_reboot(connection, previous) else 3
         finally:
             if stage and keep_remote:

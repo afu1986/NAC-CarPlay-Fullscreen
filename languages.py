@@ -71,7 +71,12 @@ Verified pre-install backup at {path}.|Sauvegarde avant installation vérifiée 
 Rebooting the NAC.|Redémarrage du NAC.|正在重開 NAC。
 SSH operation failed (exit status {status}).|Échec de l’opération SSH (code {status}).|SSH 操作失敗（狀態碼 {status}）。
 Could not read or validate the required data.|Impossible de lire ou de valider les données requises.|無法讀取或驗證所需資料。
-SSH operations require macOS or Linux. On Windows, run the tool inside WSL.|Les opérations SSH nécessitent macOS ou Linux. Sous Windows, lancez l’outil depuis WSL.|SSH 操作需要 macOS 或 Linux。在 Windows 上請從 WSL 的 Linux 終端執行。
+Install the Windows OpenSSH Client before connecting. Missing: {executable}.|Installez le client OpenSSH pour Windows avant la connexion. Fichier manquant : {executable}.|連線前請安裝 Windows OpenSSH 用戶端。缺少 {executable}。
+This NAC SSH host key type is unsupported on Windows.|Ce type de clé d’hôte SSH du NAC n’est pas pris en charge sous Windows.|Windows 版未支援此 NAC 的 SSH 主機金鑰類型。
+Could not verify the Windows SSH host key for subsequent connections.|Impossible de vérifier la clé d’hôte SSH pour les connexions suivantes sous Windows.|無法驗證 Windows 後續連線使用的 SSH 主機金鑰。
+Windows needs SSH access without repeated password prompts. Load an authorized key into Windows ssh-agent, then try again.|Sous Windows, l’accès SSH doit fonctionner sans demandes répétées de mot de passe. Chargez une clé autorisée dans ssh-agent, puis réessayez.|Windows 版需要無須反覆輸入密碼的 SSH 存取。請將已授權的金鑰載入 Windows ssh-agent，再試一次。
+The NAC factory network adapter identity is unavailable.|Impossible de lire l’identité de l’interface réseau d’origine du NAC.|目前無法讀取 NAC 原廠網卡識別。
+The NAC network adapter identity changed between SSH connections.|L’identité de l’interface réseau du NAC a changé entre deux connexions SSH.|SSH 重新連線時，NAC 網卡識別已變更。
 Operation cancelled.|Opération annulée.|已取消操作。
 Could not read the verified SSH host key.|Impossible de lire la clé d’hôte SSH vérifiée.|無法讀取已驗證的 SSH 主機金鑰。
 The backup archive does not match its inventory.|L’archive de sauvegarde ne correspond pas à son inventaire.|備份封存與項目清單不符。

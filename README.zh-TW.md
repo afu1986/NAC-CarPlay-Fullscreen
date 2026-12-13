@@ -17,10 +17,13 @@
 
 ## 安裝
 
-需要 macOS 或 Linux、Python 3.9 以上、OpenSSH，以及已取得授權的 NAC `root` SSH 存取。
+需要 macOS、Linux 或 Windows、Python 3.9 以上、OpenSSH，以及已取得授權的 NAC `root` SSH 存取。
 首次連線時請核對 SSH 主機金鑰。
 
-Windows 使用者請在 WSL 的 Linux 終端執行 SSH 操作。原生 Windows Python 僅能進行離線校驗。
+Windows 可在 PowerShell 使用 **OpenSSH 用戶端**，直接連到 NAC 的 SSH 連接埠 22。
+SSH 驗證須能在不反覆提示下完成，例如將已授權的金鑰載入 Windows `ssh-agent`。
+請先執行 `--check`。原生 Windows 的安裝與還原仍為測試版，待上車驗證。
+若使用 Python 啟動器，將 `python3` 換成 `py -3`。
 
 在專案根目錄執行，將 `192.168.1.100` 換成 NAC 當下的 IPv4。
 
