@@ -23,7 +23,7 @@ from components.carplay_fullscreen.profile import (
 )
 from languages import LANGUAGES, MESSAGES
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 VERSION = "0.2.1"
 TITLE = "NAC CarPlay Fullscreen"
 LIME = "38;5;148"
@@ -403,21 +403,25 @@ class Parser(argparse.ArgumentParser):
         return super().format_help().replace("usage:", t("Usage:"), 1)
 
 
-def arguments():
+def choose_language():
+    print("1. English  2. Français  3. 繁體中文")
+    while True:
+        selection = input("Language / Langue / 語言 [1–3, Enter = 1] ").strip()
+        if not selection or selection in {"1", "2", "3"}:
+            return LANGUAGES[int(selection or "1") - 1]
+
+
+def arguments(argv=None):
     global LANG
+    argv = sys.argv[1:] if argv is None else argv
     chooser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     chooser.add_argument("--lang", choices=LANGUAGES)
-    known, _ = chooser.parse_known_args()
+    known, _ = chooser.parse_known_args(argv)
     if known.lang:
         LANG = known.lang
     elif (sys.stdin.isatty() and sys.stdout.isatty()
-          and not {"--version", "--help", "-h"}.intersection(sys.argv[1:])):
-        print("1. English  2. Français  3. 繁體中文")
-        while True:
-            selection = input("Language / Langue / 語言 [1–3, Enter = 1] ").strip()
-            if not selection or selection in {"1", "2", "3"}:
-                LANG = tuple(LANGUAGES)[int(selection or "1") - 1]
-                break
+          and not {"--version", "--help", "-h"}.intersection(argv)):
+        LANG = choose_language()
 
     parser = Parser(description=t("Fullscreen CarPlay for NAC Wave 4 44.x.x.x WHD."),
                     add_help=False, allow_abbrev=False)
@@ -438,7 +442,7 @@ def arguments():
     parser.add_argument("--no-reboot", action="store_true",
                         help=t("Install and leave the reboot to the operator."))
     parser.add_argument("--details", action="store_true", help=t("Show additional deployment diagnostics."))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.stock_root is not None and not args.validate_payload:
         parser.error("--stock-root requires --validate-payload")
     if args.no_reboot and not args.install:
@@ -451,11 +455,12 @@ def arguments():
     return args
 
 
-def main():
+def main(argv=None, *, banner=True):
     global DETAILS
-    if not {"-h", "--help", "--version"}.intersection(sys.argv[1:]):
+    argv = sys.argv[1:] if argv is None else argv
+    if banner and not {"-h", "--help", "--version"}.intersection(argv):
         show_banner()
-    args = arguments()
+    args = arguments(argv)
     if args is None:
         return 0
     DETAILS = args.details
@@ -561,9 +566,9 @@ def main():
             connection.close()
 
 
-if __name__ == "__main__":
+def run_cli(argv=None, *, banner=True):
     try:
-        raise SystemExit(main())
+        return main(argv, banner=banner)
     except ProfileError as error:
         progress(str(error), path=error.path)
     except InstallerError as error:
@@ -578,4 +583,8 @@ if __name__ == "__main__":
             print(error, file=sys.stderr)
     except KeyboardInterrupt:
         progress("Operation cancelled.")
-    raise SystemExit(1)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_cli())

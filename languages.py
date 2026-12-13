@@ -78,6 +78,12 @@ Windows needs SSH access without repeated password prompts. Load an authorized k
 The NAC factory network adapter identity is unavailable.|Impossible de lire l’identité de l’interface réseau d’origine du NAC.|目前無法讀取 NAC 原廠網卡識別。
 The NAC network adapter identity changed between SSH connections.|L’identité de l’interface réseau du NAC a changé entre deux connexions SSH.|SSH 重新連線時，NAC 網卡識別已變更。
 Operation cancelled.|Opération annulée.|已取消操作。
+Exit|Quitter|離開
+Select an operation [0–4, Enter = 1]: |Choisissez une opération [0–4, Entrée = 1] : |請選擇操作 [0–4，Enter = 1]：
+Backup folder path [Enter to cancel]: |Chemin du dossier de sauvegarde [Entrée pour annuler] : |備份資料夾路徑 [按 Enter 取消]：
+This operation writes to the NAC at {host}. Park the vehicle and keep power stable.|Cette opération écrit sur le NAC à l’adresse {host}. Garez le véhicule et maintenez une alimentation stable.|這項操作將寫入位址為 {host} 的 NAC。請停妥車輛並保持供電穩定。
+Type 1 to confirm or press Enter to cancel: |Tapez 1 pour confirmer ou appuyez sur Entrée pour annuler : |輸入 1 確認，或按 Enter 取消：
+Press Enter to close this window.|Appuyez sur Entrée pour fermer cette fenêtre.|按 Enter 關閉視窗。
 Could not read the verified SSH host key.|Impossible de lire la clé d’hôte SSH vérifiée.|無法讀取已驗證的 SSH 主機金鑰。
 The backup archive does not match its inventory.|L’archive de sauvegarde ne correspond pas à son inventaire.|備份封存與項目清單不符。
 Reboot confirmed. Touch switching, CarPlay UI and DIPO are active.|Redémarrage confirmé. La bascule tactile, l’interface CarPlay et DIPO sont actives.|已確認重開，觸控切換、CarPlay 介面與 DIPO 均已啟動。

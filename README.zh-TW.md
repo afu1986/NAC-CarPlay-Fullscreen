@@ -18,7 +18,10 @@
 
 ## 安裝
 
-需要 macOS、Linux 或 Windows、Python 3.9 以上、OpenSSH，以及已取得授權的 NAC `root` SSH 存取。
+**Windows x64 EXE**。在[建置頁](https://github.com/afu1986/NAC-CarPlay-Fullscreen/actions/workflows/windows-exe.yml)下載成品，解壓到可寫入的資料夾，雙擊 `NAC-CarPlay-Fullscreen.exe`。選擇語系後先做**檢查**。電腦只需 Windows OpenSSH 用戶端與既有的 SSH 存取，備份會儲存在 EXE 旁的資料夾。
+
+Python 入口需要 macOS、Linux 或 Windows、Python 3.9 以上與 OpenSSH。
+兩個入口都需要已授權的 NAC `root` SSH 存取。
 首次連線時請核對 SSH 主機金鑰。
 
 Windows 可在 PowerShell 使用 **OpenSSH 用戶端**，直接連到 NAC 的 SSH 連接埠 22。

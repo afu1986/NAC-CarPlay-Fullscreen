@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 /nac-installer-backups/
 /.stock/
+/build/
+/dist/
+/NAC-CarPlay-Fullscreen.spec

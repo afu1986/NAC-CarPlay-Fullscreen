@@ -1,0 +1,64 @@
+name: Windows x64 executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-exe.yml'
+      - 'scripts/build-windows.ps1'
+      - 'windows_launcher.py'
+      - 'main.py'
+      - 'languages.py'
+      - 'components/carplay_fullscreen/**'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Run installer tests
+        run: python -m unittest discover -s tests -v
+      - name: Build standalone EXE
+        run: |
+          python -m pip install PyInstaller==6.20.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/build-windows.ps1
+      - name: Smoke-test the EXE outside the checkout
+        shell: python
+        run: |
+          import pathlib
+          import shutil
+          import subprocess
+          import tempfile
+
+          messages = ["Validated recipe", "Structure de la recette", "已核對"]
+          with tempfile.TemporaryDirectory(prefix="NAC executable ") as directory:
+              exe = pathlib.Path(directory) / "NAC-CarPlay-Fullscreen.exe"
+              shutil.copyfile("dist/NAC-CarPlay-Fullscreen.exe", exe)
+              for number, message in enumerate(messages, 1):
+                  result = subprocess.run([str(exe)], cwd=directory,
+                                          input=f"{number}\n4\n\n".encode("utf-8"),
+                                          capture_output=True, check=True, timeout=45)
+                  assert message in result.stdout.decode("utf-8"), result.stdout
+              result = subprocess.run([str(exe), "--version"], cwd=directory,
+                                      capture_output=True, check=True, timeout=45)
+              assert b"NAC CarPlay Fullscreen" in result.stdout, result.stdout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NAC-CarPlay-Fullscreen-Windows-x64
+          path: |
+            dist/NAC-CarPlay-Fullscreen.exe
+            dist/NAC-CarPlay-Fullscreen.exe.sha256
+          if-no-files-found: error

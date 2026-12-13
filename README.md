@@ -22,7 +22,10 @@ Accepts **NAC Wave 4 `44.x.x.x`** with a **WHD 1920×720** panel when the verifi
 
 ## Install
 
-Use macOS, Linux or Windows with Python 3.9+, OpenSSH and existing authorized `root` SSH access to the NAC.
+**Windows x64 EXE.** Download the Windows artifact from the [build page](https://github.com/afu1986/NAC-CarPlay-Fullscreen/actions/workflows/windows-exe.yml), extract it to a writable folder and double-click `NAC-CarPlay-Fullscreen.exe`. Choose your language and start with **Check**. Python and WSL are unnecessary. The EXE uses the Windows OpenSSH Client and stores backups next to the executable.
+
+The Python entry point requires Python 3.9+ and OpenSSH on macOS, Linux or Windows.
+Both entry points require existing authorized `root` SSH access to the NAC.
 Verify the SSH host key on first connection.
 
 On Windows, use PowerShell with the **OpenSSH Client**. Native Windows uses direct SSH on port 22 and
