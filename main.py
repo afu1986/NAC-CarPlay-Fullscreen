@@ -24,7 +24,7 @@ from components.carplay_fullscreen.profile import (
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 TITLE = "NAC CarPlay Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -104,6 +104,20 @@ def show_banner():
 
 def progress(message, **values):
     print(f"{datetime.now():%H:%M:%S}  {t(message, **values)}", flush=True)
+
+
+def check_firmware(release):
+    values = [line.removeprefix("VERSION_ID=") for line in release.splitlines()
+              if line.startswith("VERSION_ID=")]
+    match = None
+    if len(values) == 1:
+        match = re.fullmatch(r"""(["']?)NAC_SOC_SYS_(44(?:\.[0-9]+){3})_NAC\1""", values[0])
+    if match is None:
+        raise InstallerError(t("This component requires a NAC Wave 4 firmware in the 44.x.x.x series."))
+    firmware = match[2]
+    if firmware != FIRMWARE:
+        progress("Detected {firmware}. Vehicle testing covers only {tested}. The verified file hashes still apply.",
+                 firmware=firmware, tested=FIRMWARE)
 
 
 def build_payload(targets, read):
@@ -405,7 +419,7 @@ def arguments():
                 LANG = tuple(LANGUAGES)[int(selection or "1") - 1]
                 break
 
-    parser = Parser(description=t("Fullscreen CarPlay for EUR Wave 4 44.07.33.32 WHD."),
+    parser = Parser(description=t("Fullscreen CarPlay for NAC Wave 4 44.x.x.x WHD."),
                     add_help=False, allow_abbrev=False)
     parser._positionals.title = t("Positional arguments")
     parser._optionals.title = t("Options")
@@ -475,9 +489,7 @@ def main():
         try:
             progress("Connecting to {host}.", host=connection.host)
             connection.open()
-            release = connection.run("cat /etc/os-release").decode(errors="replace").splitlines()
-            if f'VERSION_ID="NAC_SOC_SYS_{FIRMWARE}_NAC"' not in release:
-                raise InstallerError(t("This component requires EUR Wave 4 {firmware}.", firmware=FIRMWARE))
+            check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
             payload, manifest = build_payload(
                 targets, lambda path: connection.run(f"cat {shlex.quote('/' + path)}")
             )

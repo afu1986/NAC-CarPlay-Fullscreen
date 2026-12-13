@@ -3,7 +3,8 @@
 English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 
 Fullscreen **Apple CarPlay** with sidebar and touch switching.
-Supports **NAC EUR Wave 4 `44.07.33.32`** with a **WHD 1920×720** panel.
+Accepts **NAC Wave 4 `44.x.x.x`** with a **WHD 1920×720** panel when the verified file hashes and storage layout match.
+**Vehicle testing covers EUR `44.07.33.32` only.**
 **Android Auto is unsupported.**
 
 > [!WARNING]
@@ -55,8 +56,8 @@ Use `--details` for extra diagnostics.
 
 ## Known limits
 
-- Compatibility checks cover the firmware, panel mode, file hashes and storage mounts. Other firmware, panels, RCC
-  and CN configurations are unsupported. Incompatible files or temporary mounts over targets stop installation.
+- Compatibility checks cover the firmware family, panel mode, file hashes and storage mounts.
+  Incompatible files or temporary mounts over targets stop installation.
 - The tool checks 12 targets and can write 11. The shared `ScreenAreas.ini` must match the factory hash.
 - On one vehicle, fullscreen persisted after a power cycle and the reversing image kept its normal proportions.
   Factory sidebars may disappear when opening the factory menu or shifting directly into reverse from CarPlay.

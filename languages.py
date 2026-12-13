@@ -52,7 +52,7 @@ The network adapter identity differs from the backup.|L’identité de l’inter
 Waiting for the NAC and its services ({seconds} s).|En attente du NAC et de ses services ({seconds} s).|正在等待車機及服務啟動（{seconds} 秒）。
 Invalid arguments. Run with --help for usage.|Arguments invalides. Consultez --help.|參數無效。請執行 --help 查看用法。
 Usage:|Utilisation :|用法
-Fullscreen CarPlay for EUR Wave 4 44.07.33.32 WHD.|CarPlay plein écran pour NAC EUR Wave 4 44.07.33.32 WHD.|適用於 EUR Wave 4 44.07.33.32 WHD 的滿版 CarPlay。
+Fullscreen CarPlay for NAC Wave 4 44.x.x.x WHD.|CarPlay plein écran pour NAC Wave 4 44.x.x.x WHD.|適用於 NAC Wave 4 44.x.x.x WHD 的滿版 CarPlay。
 Show this help.|Afficher cette aide.|顯示使用說明。
 Show the tool version.|Afficher la version de l’outil.|顯示工具版本。
 Select the tool language.|Choisir la langue de l’outil.|選擇工具語言。
@@ -90,7 +90,8 @@ Fullscreen CarPlay is already installed.|CarPlay plein écran est déjà install
 Files were written. Reboot the NAC to load the complete change.|Fichiers écrits. Redémarrez le NAC pour appliquer tous les changements.|檔案已寫入。重開 NAC 後會載入完整修正。
 Kept remote recovery files at {path}.|Fichiers de récupération conservés sur le NAC dans {path}.|車機暫存還原檔已保留於 {path}。
 The backup failed SHA-256 verification.|La vérification SHA-256 de la sauvegarde a échoué.|備份未通過 SHA-256 校驗。
-This component requires EUR Wave 4 {firmware}.|Ce composant nécessite un NAC EUR Wave 4 {firmware}.|此元件需要 EUR Wave 4 {firmware}。
+This component requires a NAC Wave 4 firmware in the 44.x.x.x series.|Ce composant nécessite un micrologiciel NAC Wave 4 de la série 44.x.x.x.|此元件需要 NAC Wave 4 的 44.x.x.x 系列韌體。
+Detected {firmware}. Vehicle testing covers only {tested}. The verified file hashes still apply.|Version {firmware} détectée. Les essais sur véhicule portent uniquement sur {tested}. Les empreintes de fichiers vérifiées restent exigées.|已辨識 {firmware}。目前僅在 {tested} 通過實車測試，檔案仍須符合已驗證的 SHA-256。
 The NAC returned an invalid staging path.|Le NAC a renvoyé un chemin temporaire invalide.|車機回報的暫存路徑無效。
 The NAC operation failed (exit status {status}).|Échec de l’opération sur le NAC (code {status}).|車機操作失敗（狀態碼 {status}）。
 Current NAC IPv4 address: |Adresse IPv4 actuelle du NAC : |NAC 當下的 IPv4 位址：

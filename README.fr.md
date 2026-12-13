@@ -3,7 +3,8 @@
 [English](README.md) · Français · [繁體中文](README.zh-TW.md)
 
 **Apple CarPlay** en plein écran, avec gestion des barres latérales et du tactile.
-Compatible avec **NAC EUR Wave 4 `44.07.33.32`** et un **écran WHD 1920×720**.
+Accepte les **NAC Wave 4 `44.x.x.x`** avec un **écran WHD 1920×720** si les empreintes des fichiers et les montages correspondent.
+**Les essais sur véhicule portent uniquement sur la version EUR `44.07.33.32`.**
 **Android Auto est hors du périmètre.**
 
 > [!WARNING]
@@ -56,8 +57,8 @@ le menu d’origine et la caméra de recul. Utilisez `--details` pour afficher p
 
 ## Limites connues
 
-- L’outil vérifie le micrologiciel, l’écran, les empreintes et les montages. Les autres versions ou écrans,
-  RCC et les configurations CN sont hors périmètre. Un fichier incompatible ou masqué par un montage bloque l’installation.
+- L’outil vérifie la famille du micrologiciel, l’écran, les empreintes et les montages.
+  Un fichier incompatible ou masqué par un montage bloque l’installation.
 - L’outil vérifie 12 cibles et peut en modifier 11. Le fichier partagé `ScreenAreas.ini` doit garder son empreinte d’origine.
 - Sur un véhicule, le plein écran a persisté après une coupure d’alimentation et l’image de recul a gardé ses proportions.
   Les barres d’origine peuvent disparaître à l’ouverture du menu d’origine ou en passant directement de CarPlay à la marche arrière.
