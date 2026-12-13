@@ -23,7 +23,7 @@ Accepte les **NAC Wave 4 `44.x.x.x`** avec un **écran WHD 1920×720** si les em
 
 ## Installation
 
-**EXE Windows x64.** Téléchargez l’archive depuis la [page de compilation](https://github.com/afu1986/NAC-CarPlay-Fullscreen/actions/workflows/windows-exe.yml), extrayez-la dans un dossier accessible en écriture et double-cliquez sur `NAC-CarPlay-Fullscreen.exe`. Choisissez votre langue et commencez par **Vérifier**. Python et WSL sont facultatifs. L’exécutable utilise le client OpenSSH pour Windows et conserve les sauvegardes dans le même dossier.
+**EXE Windows x64.** Téléchargez `NAC-CarPlay-Fullscreen.exe` depuis les [versions GitHub](https://github.com/afu1986/NAC-CarPlay-Fullscreen/releases) vers un dossier accessible en écriture, puis double-cliquez dessus. Choisissez votre langue et commencez par **Vérifier**. L’exécutable fonctionne sans Python ni WSL. Il utilise le client OpenSSH pour Windows et conserve les sauvegardes dans le même dossier.
 
 Le script Python nécessite Python 3.9+ et OpenSSH sur macOS, Linux ou Windows.
 Les deux méthodes demandent un accès SSH autorisé au compte `root` du NAC.

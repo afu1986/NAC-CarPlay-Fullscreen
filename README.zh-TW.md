@@ -18,7 +18,7 @@
 
 ## 安裝
 
-**Windows x64 EXE**。在[建置頁](https://github.com/afu1986/NAC-CarPlay-Fullscreen/actions/workflows/windows-exe.yml)下載成品，解壓到可寫入的資料夾，雙擊 `NAC-CarPlay-Fullscreen.exe`。選擇語系後先做**檢查**。電腦只需 Windows OpenSSH 用戶端與既有的 SSH 存取，備份會儲存在 EXE 旁的資料夾。
+**Windows x64 EXE**。從 [GitHub Releases](https://github.com/afu1986/NAC-CarPlay-Fullscreen/releases) 下載 `NAC-CarPlay-Fullscreen.exe` 到可寫入的資料夾，直接雙擊。選擇語系後先做**檢查**。電腦需要 Windows OpenSSH 用戶端與既有的 SSH 存取，備份會儲存在 EXE 旁的資料夾。
 
 Python 入口需要 macOS、Linux 或 Windows、Python 3.9 以上與 OpenSSH。
 兩個入口都需要已授權的 NAC `root` SSH 存取。

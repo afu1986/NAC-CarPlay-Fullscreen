@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*-windows-preview*']
     paths:
       - '.github/workflows/windows-exe.yml'
       - 'scripts/build-windows.ps1'
@@ -62,3 +63,35 @@ jobs:
             dist/NAC-CarPlay-Fullscreen.exe
             dist/NAC-CarPlay-Fullscreen.exe.sha256
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NAC-CarPlay-Fullscreen-Windows-x64
+          path: release
+      - name: Verify and publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cd release
+          tr -d '\r' < NAC-CarPlay-Fullscreen.exe.sha256 | sha256sum --check --strict
+          cat > "$RUNNER_TEMP/windows-release-notes.md" <<'EOF'
+          Download `NAC-CarPlay-Fullscreen.exe` to a writable folder and double-click it. Choose your language and start with **Check**.
+
+          Windows x64 preview. Requires Windows OpenSSH Client and existing authorized SSH access to the NAC. Python and WSL are unnecessary.
+
+          The Windows build passed the standalone launcher and offline payload checks in English, French and Traditional Chinese. Installation from this EXE on a real NAC is still pending.
+          EOF
+          gh release create "$RELEASE_TAG" --verify-tag --prerelease --latest=false \
+            --title "Windows x64 preview ${RELEASE_TAG%%-windows-preview*}" \
+            --notes-file "$RUNNER_TEMP/windows-release-notes.md" \
+            NAC-CarPlay-Fullscreen.exe NAC-CarPlay-Fullscreen.exe.sha256
