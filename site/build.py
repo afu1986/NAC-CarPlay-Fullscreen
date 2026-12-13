@@ -1,6 +1,7 @@
 """Build the three GitHub Pages locales using only the Python standard library."""
 
 import argparse
+import ast
 from html import escape
 import json
 from pathlib import Path
@@ -15,7 +16,17 @@ SOCIAL = "assets/nac-carplay-fullscreen-social.png"
 NAME = "NAC CarPlay Fullscreen"
 
 
-def page(locale, data, verification):
+def installer_version():
+    module = ast.parse((SOURCE.parent / "main.py").read_text(encoding="utf-8"))
+    for statement in module.body:
+        if isinstance(statement, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "VERSION" for target in statement.targets
+        ):
+            return ast.literal_eval(statement.value)
+    raise ValueError("Installer version is missing")
+
+
+def page(locale, data, verification, version):
     route, _ = ROUTES[locale]
     local = "../" if route else "./"
     url = BASE + route
@@ -33,7 +44,7 @@ def page(locale, data, verification):
         "@context": "https://schema.org",
         "@graph": [
             {"@type": "SoftwareSourceCode", "@id": BASE + "#project", "name": NAME, "codeRepository": REPO,
-             "programmingLanguage": "Python", "softwareVersion": "0.2.1", "description": data["intro"]},
+             "programmingLanguage": "Python", "softwareVersion": version, "description": data["intro"]},
             {"@type": "WebSite", "@id": BASE + "#website", "url": BASE, "name": NAME, "inLanguage": list(ROUTES)},
             {"@type": "WebPage", "@id": url + "#page", "url": url, "name": data["title"],
              "description": data["description"], "inLanguage": locale, "isPartOf": {"@id": BASE + "#website"},
@@ -129,7 +140,8 @@ python3 main.py --lang {locale} --check --details 192.168.1.100</code></pre>
 <pre class="shell"><code>python3 main.py --lang {locale} --install 192.168.1.100</code></pre>
 <h3>{restore_title}</h3>
 <p>{restore_text}</p>
-<p><a href="{readme_url}">{escape(data['readme'])}</a></p>
+<p><a href="{readme_url}">{escape(data['readme'])}</a> ·
+<a href="{REPO}/actions/workflows/windows-exe.yml">{escape(data['windows_download'])}</a></p>
 <aside class="warning"><h3>{warn_title}</h3><p>{warn_text}</p></aside>
 </section>
 <section aria-labelledby="faq">
@@ -138,7 +150,7 @@ python3 main.py --lang {locale} --check --details 192.168.1.100</code></pre>
 </section>
 </main>
 <footer class="wrap">
-<span>{escape(data['footer'])}</span>
+<span>{escape(data['footer'])} <small>v{escape(version)}</small></span>
 <nav><a href="{REPO}">{escape(data['repository'])}</a>
 <a href="{REPO}/blob/main/CHANGELOG.md">Changelog</a></nav>
 </footer>
@@ -151,11 +163,12 @@ def build(destination, verification=""):
     locales = json.loads((SOURCE / "locales.json").read_text(encoding="utf-8"))
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copytree(SOURCE / "assets", destination / "assets", dirs_exist_ok=True)
+    version = installer_version()
     sitemap = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for locale, (route, _) in ROUTES.items():
         folder = destination / route
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "index.html").write_text(page(locale, locales[locale], verification), encoding="utf-8")
+        (folder / "index.html").write_text(page(locale, locales[locale], verification, version), encoding="utf-8")
         SubElement(SubElement(sitemap, "url"), "loc").text = BASE + route
     ElementTree(sitemap).write(destination / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     (destination / "404.html").write_text(f"""<!doctype html>

@@ -1,6 +1,6 @@
 # Pages 維護及索引
 
-網站來源在 `site/`。更新三語資料時同步核對 README 與[相容性紀錄](compatibility.md)。若工具版號變動，同步更新 `CHANGELOG.md` 和 `site/build.py` 的 SoftwareSourceCode 版號。網站使用相對資源路徑，可部署在專案子路徑。
+網站來源在 `site/`。更新三語資料時同步核對 README 與[相容性紀錄](compatibility.md)。工具版號會從 `main.py` 讀取。發布新版本時請更新 `CHANGELOG.md`。網站使用相對資源路徑，可部署在專案子路徑。
 
 ## 本機預覽
 
