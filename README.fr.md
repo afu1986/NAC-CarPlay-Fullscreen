@@ -76,6 +76,18 @@ Installation simulée avec le véritable outil en ligne de commande.
 - **La connexion SSH échoue.** Vérifiez l’IP du NAC et l’accès SSH autorisé. Sous Windows, vérifiez la présence de `ssh.exe` et `ssh-keyscan.exe`.
 - **Un service ou le redémarrage échoue.** Conservez toute la sauvegarde, relevez l’IP actuelle et lancez `--check --details` avant de réessayer.
 
+### Système de fichiers racine accessible en écriture
+
+Un outil de préparation de l’accès SSH peut laisser `ubi0_51` monté en `rw` pendant la session en cours.
+L’installateur accepte le montage racine attendu (`ubi0_51` sur `/`) en mode `ro` ou `rw`.
+Si la racine est déjà en `rw`, l’installateur utilise le montage existant. `/mnt/mmc_ovip` doit toujours être en `ro` au départ.
+
+Si `--check` signale une erreur de montage, exécutez la commande suivante dans le terminal du NAC. Joignez les deux lignes ainsi que la version du micrologiciel et le mode de connexion à votre rapport.
+
+```sh
+awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
+```
+
 ## Limites connues
 
 - L’ouverture automatique par USB dépend du rapport engagé et de l’écran actif. Utilisez l’icône d’origine si nécessaire.

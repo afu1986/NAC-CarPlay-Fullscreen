@@ -19,7 +19,7 @@ ou le profil CarPlay précédent dans `components/carplay_fullscreen/` selon le 
 2. Afficher les fichiers, services et redémarrages concernés. Commencer par un composant à la fois.
    Bloquer les conflits de fichiers, de services ou de prérequis en lecture seule jusqu’à validation de la coexistence.
 3. Sous le verrou de l’appareil, revérifier les prérequis et la sauvegarde, écrire et contrôler les fichiers,
-   rétablir les montages en lecture seule et vérifier les services.
+   rétablir les modes de montage modifiés par l’opération et vérifier les services.
 4. Associer la sauvegarde à la version du composant, à l’appareil, au profil et aux empreintes avant et après installation.
    Restaurer uniquement si les cibles correspondent toujours au résultat installé.
 

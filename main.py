@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 TITLE = "NAC Carplay AndroidAuto fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -52,6 +52,7 @@ DETAILS = False
 EVENTS = {
     "PANEL_OK": "Detected a 1920×720 WHD panel.",
     "READ_ONLY": "Verified read-only storage mounts.",
+    "ROOT_ALREADY_RW": "System storage is already writable. The tool will leave its mount mode unchanged.",
     "SERVICES_STOP": "Stopping CarPlay services.",
     "ROOT_RW": "Temporarily opening system storage for writing.",
     "MEDIA_RW": "Temporarily opening interface storage for writing.",
@@ -381,7 +382,7 @@ def transfer_inputs(connection, stage, backup_dir):
     connection.run(f"cd {stage} && tar -xf -", data=data.getvalue())
 
 
-def wait_for_reboot(connection, previous, *, targets=(), firmware=None):
+def wait_for_reboot(connection, previous, *, targets=(), firmware=None, root_was_writable=False):
     connection.close()
     status = (
         "export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket; "
@@ -395,8 +396,10 @@ def wait_for_reboot(connection, previous, *, targets=(), firmware=None):
         if firmware == FIRMWARE:
             services.extend(("ovip-sys-connsrv-androidauto.service", "oip-pi-androidauto.service"))
         status += "".join(f" && systemctl is-active --quiet {service}" for service in services)
+        root_access = "r[ow]" if root_was_writable else "ro"
         status += (
-            " && awk '$1==\"ubi0_51\" && $2==\"/\" && (\",\" $4 \",\") ~ /,ro,/ {root=1}"
+            " && awk '$1==\"ubi0_51\" && $2==\"/\""
+            f" && (\",\" $4 \",\") ~ /,{root_access},/ {{root=1}}"
             " $1==\"/dev/mmcblk1p2\" && $2==\"/mnt/mmc_ovip\" && (\",\" $4 \",\") ~ /,ro,/ {media=1}"
             " END {exit !(root && media)}' /proc/mounts"
             " && sha256sum -c - >/dev/null"
@@ -418,7 +421,7 @@ def wait_for_reboot(connection, previous, *, targets=(), firmware=None):
             if rows[1:] == ["enabled", "active", "active", "active"]:
                 progress("Reboot confirmed. Touch switching, CarPlay UI and DIPO are active.")
                 if targets:
-                    progress("Projection files, Android Auto service and read-only mounts verified after reboot.")
+                    progress("Projection files, Android Auto service and storage mounts verified after reboot.")
                 return True
         now = time.monotonic()
         if now >= next_report:
@@ -587,7 +590,7 @@ def main(argv=None, *, banner=True):
             keep_remote = True
             if full_projection and not args.no_reboot:
                 connection.run(f"touch {stage}/reboot-after-install")
-            connection.deploy(stage, "install")
+            root_was_writable = connection.deploy(stage, "install").strip() == b"rw"
             keep_remote = False
             connection.run(f"rm -rf {stage}")
             stage = None
@@ -603,7 +606,8 @@ def main(argv=None, *, banner=True):
                 if error.returncode != 255:
                     raise
             return 0 if wait_for_reboot(
-                connection, previous, targets=targets if full_projection else (), firmware=firmware
+                connection, previous, targets=targets if full_projection else (), firmware=firmware,
+                root_was_writable=root_was_writable,
             ) else 3
         finally:
             if stage and keep_remote:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Accepts the expected NAC root filesystem (`ubi0_51` mounted on `/`) in either `ro` or `rw` mode for compatibility checks, installation and restore. An already writable root filesystem keeps its mount mode. `/mnt/mmc_ovip` must still start in `ro`.
+- Simulated checks, installation, restore and rollback passed for both root mount modes. The change has yet to be validated on a real NAC.
+
 ## 0.3.0
 
 - Adds the GPL-2.0-only license and credits open-my-nac for preliminary NAC SSH setup.

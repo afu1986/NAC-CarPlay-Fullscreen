@@ -40,7 +40,11 @@ link_state() {
 [ "$(id -u)" = 0 ]
 display_mode=$(cat /sys/class/graphics/fb0/mode)
 case "$display_mode" in U:1920x720*) event PANEL_OK ;; *) event UNSUPPORTED_PANEL; exit 2;; esac
-if ! verify_mount ubi0_51 / ro; then
+if verify_mount ubi0_51 / ro; then
+    root_mode=ro
+elif verify_mount ubi0_51 / rw; then
+    root_mode=rw
+else
     event ROOT_MOUNT_MISMATCH
     exit 2
 fi
@@ -48,7 +52,11 @@ if ! verify_mount /dev/mmcblk1p2 /mnt/mmc_ovip ro; then
     event MEDIA_MOUNT_MISMATCH
     exit 2
 fi
-event READ_ONLY
+if [ "$root_mode" = rw ]; then
+    event ROOT_ALREADY_RW
+else
+    event READ_ONLY
+fi
 if [ "$(readlink -f /media/datastore)" != "$(readlink -f /mnt/mmc_ovip/media/datastore)" ]; then
     event DATASTORE_MISMATCH
     exit 2
@@ -173,7 +181,7 @@ cleanup() {
         verify_mount /dev/mmcblk1p2 /mnt/mmc_ovip ro &&
         event MEDIA_RO || status=2
     fi
-    if [ "$root_writable" -eq 1 ]; then
+    if [ "$root_writable" -eq 1 ] && [ "$root_mode" = ro ]; then
         mount -t ubifs -o remount,ro ubi0_51 / && verify_mount ubi0_51 / ro &&
         event ROOT_RO || status=2
     fi
@@ -219,10 +227,15 @@ stopped=1
 event SERVICES_STOP
 if [ -f "/$unit_file" ]; then systemctl stop "$unit"; fi
 systemctl stop ovip-sys-conn-carplayapplication.service oip-pi-dipo.service
-event ROOT_RW
-mount -t ubifs -o remount,rw ubi0_51 /
-root_writable=1
-verify_mount ubi0_51 / rw
+verify_mount ubi0_51 / "$root_mode" || { event ROOT_MOUNT_MISMATCH; exit 2; }
+if [ "$root_mode" = ro ]; then
+    event ROOT_RW
+    mount -t ubifs -o remount,rw ubi0_51 /
+    root_writable=1
+    verify_mount ubi0_51 / rw
+else
+    root_writable=1
+fi
 if grep -q '^media/' pending.tsv; then
     event MEDIA_RW
     mount -o remount,rw /dev/mmcblk1p2 /mnt/mmc_ovip

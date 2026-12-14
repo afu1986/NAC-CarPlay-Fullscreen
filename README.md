@@ -75,6 +75,18 @@ Simulated installation using the actual CLI.
 - **SSH fails.** Confirm the NAC IP and your existing authorized SSH access before retrying. On Windows, check that both `ssh.exe` and `ssh-keyscan.exe` are available.
 - **The tool reports a service or reboot failure.** Keep the complete backup, confirm the current IP, and run `--check --details` before retrying installation.
 
+### Root filesystem is writable
+
+An SSH setup tool can leave `ubi0_51` mounted as `rw` during the current boot.
+The installer accepts the expected root mount (`ubi0_51` on `/`) in either `ro` or `rw` mode.
+If it starts as `rw`, the installer uses that mount without remounting it. `/mnt/mmc_ovip` must still start as `ro`.
+
+If `--check` still reports **Unexpected system mount source or access mode** or another mount error, run the following in the NAC terminal. Include both lines, your firmware version and your connection method in the report.
+
+```sh
+awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
+```
+
 ## Known limits
 
 - Wired Android Auto auto-entry requires a confirmed safe foreground and gear state. Use the factory icon if it does not open.
