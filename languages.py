@@ -7,6 +7,7 @@ MESSAGES = {language: {} for language in LANGUAGES}
 for row in """
 Detected a 1920×720 WHD panel.|Écran WHD 1920×720 détecté.|已辨識 1920×720 WHD 面板。
 Verified read-only storage mounts.|Montages en lecture seule vérifiés.|已核對唯讀掛載。
+System storage is already writable. The tool will leave its mount mode unchanged.|Le stockage système est déjà accessible en écriture. L’outil conservera son mode de montage.|系統分割區已可寫入。工具會保留目前的掛載模式。
 Stopping CarPlay services.|Arrêt des services CarPlay.|正在停止 CarPlay 服務。
 Temporarily opening system storage for writing.|Ouverture temporaire du stockage système en écriture.|正在暫時開放系統分割區寫入。
 Temporarily opening interface storage for writing.|Ouverture temporaire du stockage de l’interface en écriture.|正在暫時開放介面分割區寫入。
@@ -83,7 +84,7 @@ A temporary system information modification is still active.|Une modification te
 The NAC is running a software update. Try again once it finishes.|Le NAC est en cours de mise à jour. Réessayez après la fin de l’opération.|車機正在更新軟體。請等更新完成再試。
 The interface storage will be checked after reboot.|Le montage de l’interface sera vérifié après redémarrage.|介面分割區會在重開後核對。
 The system storage will be checked after reboot.|Le montage système sera vérifié après redémarrage.|系統分割區會在重開後核對。
-Projection files, Android Auto service and read-only mounts verified after reboot.|Fichiers de projection, service Android Auto et montages en lecture seule vérifiés après redémarrage.|重開後已核對投影檔案、Android Auto 服務與唯讀掛載。
+Projection files, Android Auto service and storage mounts verified after reboot.|Fichiers de projection, service Android Auto et montages vérifiés après redémarrage.|重開後已核對投影檔案、Android Auto 服務與儲存分割區掛載。
 Operation cancelled.|Opération annulée.|已取消操作。
 Exit|Quitter|離開
 Select an operation [0–4, Enter = 1]: |Choisissez une opération [0–4, Entrée = 1] : |請選擇操作 [0–4，Enter = 1]：

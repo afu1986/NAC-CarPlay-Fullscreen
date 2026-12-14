@@ -11,7 +11,13 @@ detect_root_mount() {
         'ubi0_51 ubifs '*|'/dev/ubi0_51 ubifs '*|'/dev/mmcblk1p6 ext4 '*) ;;
         *) return 1 ;;
     esac
-    case ",${entry##* }," in *,"$1",*) printf '%s\n' "${entry% *}" ;; *) return 1 ;; esac
+    case ",${entry##* }," in
+        *,ro,*) access=ro ;;
+        *,rw,*) access=rw ;;
+        *) return 1 ;;
+    esac
+    [ "$1" = any ] || [ "$1" = "$access" ] || return 1
+    printf '%s %s\n' "${entry% *}" "$access"
 }
 
 verify_mount() {

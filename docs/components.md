@@ -19,7 +19,7 @@ or the legacy CarPlay profile in `components/carplay_fullscreen/` based on the N
 2. Preview the affected files, services and reboot requirement. Start with one component per operation.
    Reject conflicts over files, services or read-only prerequisites until coexistence is verified.
 3. Under the device lock, recheck the prerequisites and backup, write and verify the files,
-   restore read-only mounts and check services.
+   restore mount modes changed by the operation and check services.
 4. Bind backups to the component version, device, profile and before/after hashes.
    Restore only while targets still match the installed output.
 

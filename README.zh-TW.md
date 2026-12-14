@@ -72,6 +72,18 @@ python3 main.py --lang zh-TW --install 192.168.1.100
 - **SSH 連不上。** 確認 NAC 當下的 IP 和既有授權 SSH 存取。Windows 可先確認 `ssh.exe`、`ssh-keyscan.exe` 都能執行。
 - **服務或重開失敗。** 保留完整備份，查詢目前的 IP，先執行 `--check --details` 再決定是否重試。
 
+### 根檔案系統顯示 rw
+
+SSH 存取設定可能讓根檔案系統在本次開機期間維持 `rw`。
+安裝工具支援 NAND/UBIFS（`ubi0_51` 或 `/dev/ubi0_51`）與 eMMC/ext4（`/dev/mmcblk1p6`），根檔案系統可為 `ro` 或 `rw`。
+安裝工具會保留根檔案系統原有的掛載模式。`/mnt/mmc_ovip` 一開始仍須為 `ro`。
+
+如果 `--check` 仍回報掛載錯誤，請在 NAC 終端執行下列指令，回報時附上這兩行掛載資訊、韌體版本與連線方式。
+
+```sh
+awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
+```
+
 ## 已知限制
 
 - 有線自動進入須確認檔位和前景狀態允許。未自動進入時，可用原廠 Android Auto 圖示手動開啟。

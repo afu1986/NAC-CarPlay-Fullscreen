@@ -75,14 +75,24 @@ Simulated installation using the actual CLI.
 - **SSH fails.** Confirm the NAC IP and your existing authorized SSH access before retrying. On Windows, check that both `ssh.exe` and `ssh-keyscan.exe` are available.
 - **The tool reports a service or reboot failure.** Keep the complete backup, confirm the current IP, and run `--check --details` before retrying installation.
 
+### Root filesystem is writable
+
+An SSH setup tool can leave the root filesystem mounted as `rw` during the current boot.
+The installer accepts NAND/UBIFS (`ubi0_51` or `/dev/ubi0_51`) and eMMC/ext4 (`/dev/mmcblk1p6`) in either `ro` or `rw` mode.
+It preserves the initial root mount mode. `/mnt/mmc_ovip` must still start as `ro`.
+
+If `--check` still reports **Unexpected system mount source or access mode** or another mount error, run the following in the NAC terminal. Include both lines, your firmware version and your connection method in the report.
+
+```sh
+awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
+```
+
 ## Known limits
 
 - Wired Android Auto auto-entry requires a confirmed safe foreground and gear state. Use the factory icon if it does not open.
 - The combined update was tested on a `42.03.31.32` bench unit and on a `44.07.33.32` vehicle.
 - Compatibility checks cover the firmware family, panel mode, file hashes and storage mounts.
   Incompatible files or temporary mounts over targets stop installation.
-- The installer recognizes NAND with a UBIFS root on `ubi0_51` and eMMC with an ext4 root on
-  `/dev/mmcblk1p6`. The system and interface storage must be read-only for deployment preflight.
 - The combined profile checks 37 targets. The `44.07.33.32` profile requires the factory `ScreenAreas.ini`.
 - On one vehicle, fullscreen persisted after a power cycle and the reversing image kept its normal proportions.
   Factory sidebars may disappear when opening the factory menu or shifting directly into reverse from CarPlay.

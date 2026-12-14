@@ -73,6 +73,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: NAC-Carplay-AndroidAuto-fullscreen-Windows-x64
@@ -92,6 +95,16 @@ jobs:
 
           The Windows build passed the standalone launcher and offline payload checks in English, French and Traditional Chinese. Installation from this EXE on a real NAC is still pending.
           EOF
+          version="${RELEASE_TAG#v}"
+          version="${version%%-windows-preview*}"
+          {
+            printf '\n'
+            awk -v heading="## $version" '
+              $0 == heading { found=1; next }
+              found && /^## / { exit }
+              found { print }
+            ' "$GITHUB_WORKSPACE/CHANGELOG.md"
+          } >> "$RUNNER_TEMP/windows-release-notes.md"
           gh release create "$RELEASE_TAG" --verify-tag --prerelease --latest=false \
             --title "Windows x64 preview ${RELEASE_TAG%%-windows-preview*}" \
             --notes-file "$RUNNER_TEMP/windows-release-notes.md" \
