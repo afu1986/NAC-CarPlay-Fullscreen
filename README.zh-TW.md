@@ -6,6 +6,10 @@
 在相容的 **`42.03.31.32` 與 `44.07.33.32`** 一起安裝 **Apple CarPlay、Android Auto 滿版**與有線自動進入。
 其他 `44.x.x.x` 韌體如通過雜湊和掛載檢查，沿用舊版 CarPlay 專用配置。
 
+本工具為獨立專案。安裝前請先確認車機、韌體與面板。
+
+[相容性紀錄](docs/compatibility.md) · [安裝](#安裝) · [已知限制](#已知限制) · [還原](#還原)
+
 > [!WARNING]
 > **修改 NAC 前請先閱讀。**
 >
@@ -51,7 +55,16 @@ python3 main.py --lang zh-TW --install 192.168.1.100
 
 ### 執行預覽
 
+以下為實際 CLI 的模擬安裝輸出。
+
 ![繁體中文終端機執行預覽](docs/images/terminal-zh-TW.png)
+
+## 常見問題
+
+- **我的車可以用嗎？** 確認韌體系列和面板後執行 `--check --details`。通過代表程式核對項目符合，實車表現仍要依驗證紀錄判斷。
+- **雜湊或掛載不符。** 先停止並回報配置。同一個韌體版號有可能對應不同檔案。
+- **SSH 連不上。** 確認 NAC 當下的 IP 和既有授權 SSH 存取。Windows 可先確認 `ssh.exe`、`ssh-keyscan.exe` 都能執行。
+- **服務或重開失敗。** 保留完整備份，查詢目前的 IP，先執行 `--check --details` 再決定是否重試。
 
 ## 已知限制
 
@@ -74,4 +87,14 @@ python3 main.py --lang zh-TW --restore "/你的備份路徑" 192.168.1.100
 
 還原後重開 NAC，再以當下 IPv4 執行 `--check`。
 
-[元件架構](docs/components.zh-TW.md)
+## 專案與貢獻
+
+可透過 [GitHub Issues](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new/choose) 回報相容性、問題或提出功能建議。另見[貢獻指引](CONTRIBUTING.md)、[安全問題回報](SECURITY.md)、[更新紀錄](CHANGELOG.md)與[元件架構](docs/components.zh-TW.md)。
+
+由 Justin Tsai（`afu1986`）維護。
+
+## 前導專案與授權
+
+[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) 是準備 NAC SSH 存取的前導專案。NAC 滿版 CarPlay 以既有授權的 `root` SSH 存取為起點，負責套用修正及還原。
+
+**授權** · [GPL-2.0-only](LICENSE)。第三方素材和原廠韌體依各自的權利條款。

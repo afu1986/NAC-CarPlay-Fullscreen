@@ -6,6 +6,10 @@ English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 The combined update targets firmware **`42.03.31.32` and `44.07.33.32`** and includes wired Android Auto auto-entry.
 Other `44.x.x.x` versions use the legacy CarPlay-only profile when their file hashes and mounts match.
 
+Independent project. Check the head unit, firmware and panel before installing.
+
+[Compatibility evidence](docs/compatibility.md) · [Installation](#install) · [Known limits](#known-limits) · [Restore](#restore)
+
 > [!WARNING]
 > **Read before modifying your NAC.**
 >
@@ -54,7 +58,16 @@ Use `--details` for extra diagnostics.
 
 ### Execution preview
 
+Simulated installation using the actual CLI.
+
 ![English terminal preview](docs/images/terminal-en.png)
+
+## Troubleshooting
+
+- **Can my car run this?** Identify the NAC firmware family and panel, then run `--check --details`. Passing the check confirms the conditions the installer checks. It does not establish vehicle test coverage.
+- **A hash or mount does not match.** Stop and report the device configuration. A matching firmware number alone cannot identify the exact files installed on the unit.
+- **SSH fails.** Confirm the NAC IP and your existing authorized SSH access before retrying. On Windows, check that both `ssh.exe` and `ssh-keyscan.exe` are available.
+- **The tool reports a service or reboot failure.** Keep the complete backup, confirm the current IP, and run `--check --details` before retrying installation.
 
 ## Known limits
 
@@ -79,4 +92,14 @@ python3 main.py --lang en --restore "/path/to/your/backup" 192.168.1.100
 
 After restoring, reboot and run `--check` with the current IPv4.
 
-[Component architecture](docs/components.md)
+## Project and contributions
+
+Report a configuration, a reproducible problem or a feature request through [Issues](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new/choose). See the [contribution guidelines](CONTRIBUTING.md), [security reporting instructions](SECURITY.md), [changelog](CHANGELOG.md) and [architecture notes](docs/components.md).
+
+Maintained by Justin Tsai (`afu1986`).
+
+## Credits and license
+
+[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) covers the preliminary NAC SSH setup. NAC Carplay AndroidAuto fullscreen starts with existing authorized `root` SSH access and handles projection updates and restore.
+
+**License** · [GPL-2.0-only](LICENSE). Third-party materials and factory firmware remain subject to their respective terms.

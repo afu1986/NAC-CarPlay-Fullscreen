@@ -6,6 +6,10 @@
 La mise à jour combinée cible les versions **`42.03.31.32` et `44.07.33.32`** et inclut l’ouverture automatique d’Android Auto par USB.
 Les autres versions `44.x.x.x` reprennent le profil CarPlay seul si les empreintes et les montages correspondent.
 
+Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’installation.
+
+[Compatibilité](docs/compatibility.md) · [Installation](#installation) · [Limites](#limites-connues) · [Restauration](#restauration)
+
 > [!WARNING]
 > **À lire avant de modifier votre NAC.**
 >
@@ -55,7 +59,16 @@ le menu d’origine et la caméra de recul. Utilisez `--details` pour afficher p
 
 ### Aperçu de l’exécution
 
+Installation simulée avec le véritable outil en ligne de commande.
+
 ![Aperçu du terminal en français](docs/images/terminal-fr.png)
+
+## En cas de problème
+
+- **Mon véhicule est-il compatible ?** Identifiez le micrologiciel et l’écran, puis lancez `--check --details`. Un résultat positif valide les contrôles de l’outil. Il ne constitue pas un essai sur véhicule.
+- **Une empreinte ou un montage diffère.** Arrêtez et signalez la configuration. Une version identique peut correspondre à des fichiers différents.
+- **La connexion SSH échoue.** Vérifiez l’IP du NAC et l’accès SSH autorisé. Sous Windows, vérifiez la présence de `ssh.exe` et `ssh-keyscan.exe`.
+- **Un service ou le redémarrage échoue.** Conservez toute la sauvegarde, relevez l’IP actuelle et lancez `--check --details` avant de réessayer.
 
 ## Limites connues
 
@@ -80,4 +93,14 @@ python3 main.py --lang fr --restore "/chemin/vers/la/sauvegarde" 192.168.1.100
 
 Après la restauration, redémarrez le NAC et lancez `--check` avec l’IPv4 actuelle.
 
-[Architecture des composants](docs/components.fr.md)
+## Projet et contributions
+
+Utilisez les [tickets GitHub](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new/choose) pour signaler une configuration, un problème ou une idée. Consultez le [guide de contribution](CONTRIBUTING.md), la [politique de sécurité](SECURITY.md), le [journal des changements](CHANGELOG.md) et les [notes d’architecture](docs/components.fr.md).
+
+Projet maintenu par Justin Tsai (`afu1986`).
+
+## Préparation et licence
+
+[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) couvre l’étape préalable de préparation de l’accès SSH au NAC. NAC Carplay AndroidAuto fullscreen utilise un accès SSH `root` déjà autorisé pour appliquer les modifications de projection et restaurer les fichiers.
+
+**Licence** · [GPL-2.0-only](LICENSE). Les ressources tierces et le micrologiciel d’origine restent soumis à leurs conditions respectives.
