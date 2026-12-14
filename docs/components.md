@@ -2,8 +2,8 @@
 
 English · [Français](components.fr.md) · [繁體中文](components.zh-TW.md)
 
-Today the CLI loads one component from `components/carplay_fullscreen/`.
-The structure below is a proposal for adding a second feature.
+The CLI selects the combined CarPlay and Android Auto profile in `components/projection/`
+or the legacy CarPlay profile in `components/carplay_fullscreen/` based on the NAC firmware.
 
 | Layer | Responsibility |
 | --- | --- |

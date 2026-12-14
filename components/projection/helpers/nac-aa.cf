@@ -1,0 +1,7 @@
+readFromFile=true
+screenWidth=1920
+screenHeight=1080
+widthMargin=0
+heigthMargin=360
+videoDPI=240
+videoResolution=1080p

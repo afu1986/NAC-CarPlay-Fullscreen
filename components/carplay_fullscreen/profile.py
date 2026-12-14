@@ -31,6 +31,10 @@ class Target:
     size: int = 0
     edits: tuple = ()
 
+    @property
+    def allowed(self):
+        return (self.before,)
+
     def materialize(self, read):
         if self.before == "absent":
             return self.helper

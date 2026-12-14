@@ -1,0 +1,119 @@
+"""Public projection recipes reconstructed from verified files on the NAC."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+from pathlib import Path, PurePosixPath
+import re
+
+from components.carplay_fullscreen.profile import ProfileError, sha
+
+DIRECTORY = Path(__file__).resolve().parent
+FIRMWARES = ("42.03.31.32", "44.07.33.32")
+AUTO_SERVICE = "nac-aa-auto-open.service"
+HASH = re.compile(r"[a-f0-9]{64}")
+
+
+def decode_edits(rows, encoding):
+    edits = []
+    end = 0
+    for start, stop, replacement in rows:
+        if type(start) is not int or type(stop) is not int or not end <= start <= stop:
+            raise ValueError("Invalid projection patch offsets")
+        data = bytes.fromhex(replacement) if encoding == "hex" else replacement.encode("utf-8")
+        edits.append((start, stop, data))
+        end = stop
+    return tuple(edits)
+
+
+def apply_edits(data, edits, expected, path):
+    cursor = 0
+    parts = []
+    for start, stop, replacement in edits:
+        if stop > len(data):
+            raise ProfileError("Patch output failed SHA-256 verification at {path}.", path)
+        parts.extend((data[cursor:start], replacement))
+        cursor = stop
+    parts.append(data[cursor:])
+    output = b"".join(parts)
+    if sha(output) != expected:
+        raise ProfileError("Patch output failed SHA-256 verification at {path}.", path)
+    return output
+
+
+@dataclass(frozen=True)
+class Target:
+    path: str
+    permissions: str
+    allowed: tuple[str, ...]
+    after: str
+    helper: bytes | None
+    variants: dict
+    stock_edits: tuple | None
+
+    @property
+    def before(self):
+        return self.allowed[0]
+
+    def materialize(self, read):
+        if self.helper is not None:
+            return self.helper
+        data = read(self.path)
+        actual = sha(data)
+        if actual == self.after:
+            return data
+        if actual not in self.variants:
+            raise ProfileError("Unexpected firmware file at {path}.", self.path)
+        return apply_edits(data, self.variants[actual], self.after, self.path)
+
+    def stock(self, data):
+        if self.stock_edits is None:
+            return None
+        return apply_edits(data, self.stock_edits, self.before, self.path)
+
+
+def load_targets(firmware):
+    if firmware not in FIRMWARES:
+        raise ValueError("Unknown projection profile")
+    rows = json.loads((DIRECTORY / f"{firmware}.json").read_text(encoding="utf-8"))
+    targets = []
+    for row in rows:
+        path, mode, after = (row[key] for key in ("path", "permissions", "after"))
+        allowed = tuple(row["before"])
+        relative = PurePosixPath(path)
+        if (
+            not re.fullmatch(r"[a-zA-Z0-9_./-]+", path) or relative.is_absolute()
+            or relative.as_posix() != path or len(relative.parts) < 2 or ".." in relative.parts
+            or relative.parts[0] not in {"usr", "etc", "opt", "media"}
+            or not HASH.fullmatch(after) or mode not in {"preserve", "644", "755"}
+            or not allowed or len(set(allowed)) != len(allowed)
+            or any(value != "absent" and not HASH.fullmatch(value) for value in allowed)
+        ):
+            raise ValueError("Invalid projection target")
+        helper = None
+        variants = {}
+        stock_edits = None
+        if "helper" in row:
+            if row["helper"] not in {relative.name, f"{firmware}/{relative.name}"}:
+                raise ValueError("Invalid projection helper path")
+            if "absent" not in allowed or mode == "preserve":
+                raise ValueError("Invalid helper compatibility")
+            helper = (DIRECTORY / "helpers" / row["helper"]).read_bytes()
+            if sha(helper) != after:
+                raise ProfileError("Bundled helper failed SHA-256 verification at {path}.", path)
+        else:
+            encoding = row["encoding"]
+            if (
+                encoding not in {"hex", "utf-8"} or "absent" in allowed
+                or mode != "preserve" or set(row["patches"]) != set(allowed)
+            ):
+                raise ValueError("Invalid projection patch variants")
+            variants = {digest: decode_edits(edits, encoding) for digest, edits in row["patches"].items()}
+            if "stock_edits" in row:
+                stock_edits = decode_edits(row["stock_edits"], encoding)
+        targets.append(Target(path, mode, allowed, after, helper, variants, stock_edits))
+    if len(targets) != 37 or len({target.path for target in targets}) != 37:
+        raise ValueError("Invalid projection target set")
+    if sum(target.stock_edits is not None for target in targets) != 2:
+        raise ValueError("Invalid shared system information targets")
+    return targets

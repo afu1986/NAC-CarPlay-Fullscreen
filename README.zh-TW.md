@@ -1,10 +1,10 @@
-# NAC 滿版 CarPlay
+# NAC Carplay AndroidAuto fullscreen
 
 [English](README.md) · [Français](README.fr.md) · 繁體中文
 
-接受 **NAC Wave 4 `44.x.x.x`**、**WHD 1920×720** 面板，檔案雜湊與掛載配置須相符。
-**目前僅在 EUR `44.07.33.32` 實車測試。**
-提供 **Apple CarPlay** 滿版、側欄與觸控切換。**未包含 Android Auto。**
+適用於 **NAC Wave 4 的 WHD 1920×720** 面板。
+在相容的 **`42.03.31.32` 與 `44.07.33.32`** 一起安裝 **Apple CarPlay、Android Auto 滿版**與有線自動進入。
+其他 `44.x.x.x` 韌體如通過雜湊和掛載檢查，沿用舊版 CarPlay 專用配置。
 
 > [!WARNING]
 > **修改 NAC 前請先閱讀。**
@@ -18,7 +18,7 @@
 
 ## 安裝
 
-**Windows x64 EXE**。從 [GitHub Releases](https://github.com/afu1986/NAC-CarPlay-Fullscreen/releases) 下載 `NAC-CarPlay-Fullscreen.exe` 到可寫入的資料夾，直接雙擊。選擇語系後先做**檢查**。電腦需要 Windows OpenSSH 用戶端與既有的 SSH 存取，備份會儲存在 EXE 旁的資料夾。
+**Windows x64 EXE**。從 [GitHub Releases](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/releases) 下載 `NAC-Carplay-AndroidAuto-fullscreen.exe` 到可寫入的資料夾，直接雙擊。選擇語系後先做**檢查**。電腦需要 Windows OpenSSH 用戶端與既有的 SSH 存取，備份會儲存在 EXE 旁的資料夾。
 
 Python 入口需要 macOS、Linux 或 Windows、Python 3.9 以上與 OpenSSH。
 兩個入口都需要已授權的 NAC `root` SSH 存取。
@@ -38,7 +38,7 @@ python3 main.py --lang zh-TW --install 192.168.1.100
 ```
 
 - `--validate-payload` 離線校驗差異規格與隨附工具。
-  若有對應原廠檔，依 NAC 原路徑存放於指定目錄，再加上 `--stock-root DIRECTORY` 驗證生成檔。
+  若有對應原廠檔，依 NAC 原路徑存放於指定目錄，再加上 `--stock-root DIRECTORY` 驗證舊版 CarPlay 配置的生成檔。
 - `--check` 檢查相容性與安裝狀態。`--install` 先校驗備份，再寫入、讀回校驗並重開。
   加上 `--no-reboot` 可自行重開。
 - 在互動終端可省略 `--lang` 開啟選單，或指定 `en`、`fr`、`zh-TW`。
@@ -55,9 +55,11 @@ python3 main.py --lang zh-TW --install 192.168.1.100
 
 ## 已知限制
 
+- 有線自動進入須確認檔位和前景狀態允許。未自動進入時，可用原廠 Android Auto 圖示手動開啟。
+- 合併投影已在 `42.03.31.32` 台架及 `44.07.33.32` 實車測試。
 - 工具會核對韌體系列、面板模式、檔案雜湊與掛載配置。
   檔案不相容或仍有暫存掛載覆蓋時會停止。
-- 共核對 12 項，可寫入 11 項。共用 `ScreenAreas.ini` 須符合原廠雜湊。
+- 合併投影配置核對 37 項。`44.07.33.32` 的共用 `ScreenAreas.ini` 須符合原廠雜湊。
 - 一台實車確認斷電後仍是滿版，倒車影像比例正常。從 CarPlay 叫出原廠菜單或直接切到倒車時，原廠側欄可能消失。
 - 冷啟動後偶爾會殘留 DS 圖示。實體右緣可能略有裁切，即使截圖完整。貼邊觸控仍待完整驗收。
 

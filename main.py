@@ -21,11 +21,12 @@ from pathlib import Path
 from components.carplay_fullscreen.profile import (
     DIRECTORY, FIRMWARE, SERVICE, ProfileError, load_targets, sha,
 )
+from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.2.1"
-TITLE = "NAC CarPlay Fullscreen"
+VERSION = "0.3.0"
+TITLE = "NAC Carplay AndroidAuto fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
  ____    ____        _____           _
@@ -77,6 +78,12 @@ EVENTS = {
     "CHANGED_SINCE_BACKUP": "A target changed after the backup was taken.",
     "DEVICE_UNAVAILABLE": "The NAC factory network adapter identity is unavailable.",
     "DEVICE_CHANGED": "The NAC network adapter identity changed between SSH connections.",
+    "ANDROID_AUTO_SOURCE_MISMATCH": "Android Auto requires matching stock services and screen-area configuration.",
+    "ANDROID_AUTO_EXPERIMENT": "A temporary Android Auto modification is still active.",
+    "SYSTEM_INFO_EXPERIMENT": "A temporary system information modification is still active.",
+    "SYSTEM_INFO_UPDATE_BUSY": "The NAC is running a software update. Try again once it finishes.",
+    "MEDIA_RO_DEFERRED": "The interface storage will be checked after reboot.",
+    "ROOT_RO_DEFERRED": "The system storage will be checked after reboot.",
 }
 
 
@@ -111,18 +118,24 @@ def check_firmware(release):
               if line.startswith("VERSION_ID=")]
     match = None
     if len(values) == 1:
-        match = re.fullmatch(r"""(["']?)NAC_SOC_SYS_(44(?:\.[0-9]+){3})_NAC\1""", values[0])
+        match = re.fullmatch(r"""(["']?)NAC_SOC_SYS_(44(?:\.[0-9]+){3}|42\.03\.31\.32)_NAC(?:-r[0-9]+)?\1""", values[0])
     if match is None:
-        raise InstallerError(t("This component requires a NAC Wave 4 firmware in the 44.x.x.x series."))
+        raise InstallerError(t("This tool requires NAC Wave 4 firmware 42.03.31.32 or the 44.x.x.x series."))
     firmware = match[2]
-    if firmware != FIRMWARE:
+    if firmware not in projection.FIRMWARES:
         progress("Detected {firmware}. Vehicle testing covers only {tested}. The verified file hashes still apply.",
                  firmware=firmware, tested=FIRMWARE)
+    return firmware
 
 
-def build_payload(targets, read):
-    manifest = "".join(f"{item.path} {item.permissions} {item.after} {item.before}\n"
-                       for item in targets).encode()
+def profile_manifest(targets):
+    return "".join(f"{item.path} {item.permissions} {item.after} {','.join(item.allowed)}\n"
+                   for item in targets).encode()
+
+
+def build_payload(targets, read, *, full_projection=False):
+    manifest = profile_manifest(targets)
+    directory = projection.DIRECTORY if full_projection else DIRECTORY
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w", format=tarfile.GNU_FORMAT) as tar:
         def add(path, data):
@@ -132,9 +145,14 @@ def build_payload(targets, read):
             tar.addfile(member, io.BytesIO(data))
 
         add("profile.tsv", manifest)
-        add("deploy.sh", (DIRECTORY / "deploy.sh").read_bytes())
+        add("deploy.sh", (directory / "deploy.sh").read_bytes())
         for item in targets:
-            add("payload/" + item.path, item.materialize(read))
+            data = item.materialize(read)
+            add("payload/" + item.path, data)
+            if full_projection:
+                stock = item.stock(data)
+                if stock is not None:
+                    add("stock/" + item.path, stock)
     return archive.getvalue(), manifest
 
 
@@ -308,7 +326,7 @@ def parse_backup(directory, targets, profile_data):
     records = dict(row.split() for row in rows)
     if len(rows) != len(targets) or set(records) != {item.path for item in targets}:
         raise InstallerError(t("The backup inventory does not match the targets."))
-    if any(records[item.path] not in (item.before, item.after) for item in targets):
+    if any(records[item.path] not in (*item.allowed, item.after) for item in targets):
         raise InstallerError(t("The backup inventory contains an unexpected target hash."))
     backups = {name: value for name, value in records.items() if value != "absent"}
     with tarfile.open(directory / "backup.tar", "r:") as archive:
@@ -363,19 +381,34 @@ def transfer_inputs(connection, stage, backup_dir):
     connection.run(f"cd {stage} && tar -xf -", data=data.getvalue())
 
 
-def wait_for_reboot(connection, previous):
+def wait_for_reboot(connection, previous, *, targets=(), firmware=None):
     connection.close()
     status = (
+        "export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket; "
         "cat /proc/sys/kernel/random/boot_id; "
         f"systemctl is-enabled {SERVICE}; "
         f"systemctl is-active {SERVICE} ovip-sys-conn-carplayapplication.service oip-pi-dipo.service"
     )
+    expected = None
+    if targets:
+        services = [projection.AUTO_SERVICE]
+        if firmware == FIRMWARE:
+            services.extend(("ovip-sys-connsrv-androidauto.service", "oip-pi-androidauto.service"))
+        status += "".join(f" && systemctl is-active --quiet {service}" for service in services)
+        status += (
+            " && awk '$1==\"ubi0_51\" && $2==\"/\" && (\",\" $4 \",\") ~ /,ro,/ {root=1}"
+            " $1==\"/dev/mmcblk1p2\" && $2==\"/mnt/mmc_ovip\" && (\",\" $4 \",\") ~ /,ro,/ {media=1}"
+            " END {exit !(root && media)}' /proc/mounts"
+            " && sha256sum -c - >/dev/null"
+        )
+        expected = "".join(f"{item.after}  /{item.path}\n" for item in targets).encode()
     started = time.monotonic()
     deadline = started + 150
     next_report = started
     while time.monotonic() < deadline:
         result = subprocess.run(
             connection.command(status, reconnect=True),
+            input=expected,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         )
         if result.returncode == DEVICE_CHANGED_STATUS and b"NAC_STATUS DEVICE_CHANGED" in result.stderr.splitlines():
@@ -384,6 +417,8 @@ def wait_for_reboot(connection, previous):
         if result.returncode == 0 and len(rows) == 5 and rows[0] != previous:
             if rows[1:] == ["enabled", "active", "active", "active"]:
                 progress("Reboot confirmed. Touch switching, CarPlay UI and DIPO are active.")
+                if targets:
+                    progress("Projection files, Android Auto service and read-only mounts verified after reboot.")
                 return True
         now = time.monotonic()
         if now >= next_report:
@@ -423,7 +458,7 @@ def arguments(argv=None):
           and not {"--version", "--help", "-h"}.intersection(argv)):
         LANG = choose_language()
 
-    parser = Parser(description=t("Fullscreen CarPlay for NAC Wave 4 44.x.x.x WHD."),
+    parser = Parser(description=t("Fullscreen phone projection for NAC Wave 4 WHD."),
                     add_help=False, allow_abbrev=False)
     parser._positionals.title = t("Positional arguments")
     parser._optionals.title = t("Options")
@@ -464,8 +499,12 @@ def main(argv=None, *, banner=True):
     if args is None:
         return 0
     DETAILS = args.details
-    targets = load_targets()
+    legacy_targets = load_targets()
     if args.validate_payload:
+        for firmware in projection.FIRMWARES:
+            targets = projection.load_targets(firmware)
+            progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
+        targets = legacy_targets
         progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
         if args.stock_root is not None:
             def read_stock(path):
@@ -494,9 +533,16 @@ def main(argv=None, *, banner=True):
         try:
             progress("Connecting to {host}.", host=connection.host)
             connection.open()
-            check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
+            firmware = check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
+            full_projection = firmware in projection.FIRMWARES
+            if backup_dir and firmware.startswith("44.") and (
+                (backup_dir / "profile.tsv").read_bytes() == profile_manifest(legacy_targets)
+            ):
+                full_projection = False
+            targets = projection.load_targets(firmware) if full_projection else legacy_targets
             payload, manifest = build_payload(
-                targets, lambda path: connection.run(f"cat {shlex.quote('/' + path)}")
+                targets, lambda path: connection.run(f"cat {shlex.quote('/' + path)}"),
+                full_projection=full_projection,
             )
             progress("Verified SHA-256 for {count} deployment targets.", count=len(targets))
             if DETAILS:
@@ -539,6 +585,8 @@ def main(argv=None, *, banner=True):
             progress("Verified pre-install backup at {path}.", path=backup_dir)
 
             keep_remote = True
+            if full_projection and not args.no_reboot:
+                connection.run(f"touch {stage}/reboot-after-install")
             connection.deploy(stage, "install")
             keep_remote = False
             connection.run(f"rm -rf {stage}")
@@ -554,7 +602,9 @@ def main(argv=None, *, banner=True):
                 # A successful reboot can close SSH before the exit status arrives.
                 if error.returncode != 255:
                     raise
-            return 0 if wait_for_reboot(connection, previous) else 3
+            return 0 if wait_for_reboot(
+                connection, previous, targets=targets if full_projection else (), firmware=firmware
+            ) else 3
         finally:
             if stage and keep_remote:
                 progress("Kept remote recovery files at {path}.", path=stage)

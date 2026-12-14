@@ -52,7 +52,7 @@ The network adapter identity differs from the backup.|L’identité de l’inter
 Waiting for the NAC and its services ({seconds} s).|En attente du NAC et de ses services ({seconds} s).|正在等待車機及服務啟動（{seconds} 秒）。
 Invalid arguments. Run with --help for usage.|Arguments invalides. Consultez --help.|參數無效。請執行 --help 查看用法。
 Usage:|Utilisation :|用法
-Fullscreen CarPlay for NAC Wave 4 44.x.x.x WHD.|CarPlay plein écran pour NAC Wave 4 44.x.x.x WHD.|適用於 NAC Wave 4 44.x.x.x WHD 的滿版 CarPlay。
+Fullscreen phone projection for NAC Wave 4 WHD.|Projection du téléphone en plein écran pour NAC Wave 4 WHD.|適用於 NAC Wave 4 WHD 的手機投影滿版工具。
 Show this help.|Afficher cette aide.|顯示使用說明。
 Show the tool version.|Afficher la version de l’outil.|顯示工具版本。
 Select the tool language.|Choisir la langue de l’outil.|選擇工具語言。
@@ -77,6 +77,13 @@ Could not verify the Windows SSH host key for subsequent connections.|Impossible
 Windows needs SSH access without repeated password prompts. Load an authorized key into Windows ssh-agent, then try again.|Sous Windows, l’accès SSH doit fonctionner sans demandes répétées de mot de passe. Chargez une clé autorisée dans ssh-agent, puis réessayez.|Windows 版需要無須反覆輸入密碼的 SSH 存取。請將已授權的金鑰載入 Windows ssh-agent，再試一次。
 The NAC factory network adapter identity is unavailable.|Impossible de lire l’identité de l’interface réseau d’origine du NAC.|目前無法讀取 NAC 原廠網卡識別。
 The NAC network adapter identity changed between SSH connections.|L’identité de l’interface réseau du NAC a changé entre deux connexions SSH.|SSH 重新連線時，NAC 網卡識別已變更。
+Android Auto requires matching stock services and screen-area configuration.|Android Auto exige la configuration d’origine de l’affichage et des services compatibles.|Android Auto 需要相符的原廠服務與顯示區設定。
+A temporary Android Auto modification is still active.|Une modification temporaire d’Android Auto est toujours active.|車機仍在使用 Android Auto 暫測設定。
+A temporary system information modification is still active.|Une modification temporaire des informations système est toujours active.|車機仍在使用暫測的系統資訊畫面。
+The NAC is running a software update. Try again once it finishes.|Le NAC est en cours de mise à jour. Réessayez après la fin de l’opération.|車機正在更新軟體。請等更新完成再試。
+The interface storage will be checked after reboot.|Le montage de l’interface sera vérifié après redémarrage.|介面分割區會在重開後核對。
+The system storage will be checked after reboot.|Le montage système sera vérifié après redémarrage.|系統分割區會在重開後核對。
+Projection files, Android Auto service and read-only mounts verified after reboot.|Fichiers de projection, service Android Auto et montages en lecture seule vérifiés après redémarrage.|重開後已核對投影檔案、Android Auto 服務與唯讀掛載。
 Operation cancelled.|Opération annulée.|已取消操作。
 Exit|Quitter|離開
 Select an operation [0–4, Enter = 1]: |Choisissez une opération [0–4, Entrée = 1] : |請選擇操作 [0–4，Enter = 1]：
@@ -96,7 +103,7 @@ Fullscreen CarPlay is already installed.|CarPlay plein écran est déjà install
 Files were written. Reboot the NAC to load the complete change.|Fichiers écrits. Redémarrez le NAC pour appliquer tous les changements.|檔案已寫入。重開 NAC 後會載入完整修正。
 Kept remote recovery files at {path}.|Fichiers de récupération conservés sur le NAC dans {path}.|車機暫存還原檔已保留於 {path}。
 The backup failed SHA-256 verification.|La vérification SHA-256 de la sauvegarde a échoué.|備份未通過 SHA-256 校驗。
-This component requires a NAC Wave 4 firmware in the 44.x.x.x series.|Ce composant nécessite un micrologiciel NAC Wave 4 de la série 44.x.x.x.|此元件需要 NAC Wave 4 的 44.x.x.x 系列韌體。
+This tool requires NAC Wave 4 firmware 42.03.31.32 or the 44.x.x.x series.|Cet outil nécessite un NAC Wave 4 sous la version 42.03.31.32 ou la série 44.x.x.x.|此工具需要 NAC Wave 4 的 42.03.31.32 或 44.x.x.x 系列韌體。
 Detected {firmware}. Vehicle testing covers only {tested}. The verified file hashes still apply.|Version {firmware} détectée. Les essais sur véhicule portent uniquement sur {tested}. Les empreintes de fichiers vérifiées restent exigées.|已辨識 {firmware}。目前僅在 {tested} 通過實車測試，檔案仍須符合已驗證的 SHA-256。
 The NAC returned an invalid staging path.|Le NAC a renvoyé un chemin temporaire invalide.|車機回報的暫存路徑無效。
 The NAC operation failed (exit status {status}).|Échec de l’opération sur le NAC (code {status}).|車機操作失敗（狀態碼 {status}）。

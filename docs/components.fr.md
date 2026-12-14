@@ -2,8 +2,8 @@
 
 [English](components.md) · Français · [繁體中文](components.zh-TW.md)
 
-L’outil charge actuellement un seul composant depuis `components/carplay_fullscreen/`.
-La structure ci-dessous est une proposition pour ajouter une deuxième fonction.
+L’outil sélectionne le profil combiné CarPlay et Android Auto dans `components/projection/`
+ou le profil CarPlay précédent dans `components/carplay_fullscreen/` selon le micrologiciel du NAC.
 
 | Couche | Responsabilité |
 | --- | --- |

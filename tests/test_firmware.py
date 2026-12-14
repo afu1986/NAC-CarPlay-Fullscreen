@@ -9,7 +9,11 @@ import main
 class FirmwareTests(unittest.TestCase):
     def test_vehicle_tested_firmware_passes_without_warning(self):
         with patch.object(main, "progress") as progress:
-            main.check_firmware('NAME="NAC"\nVERSION_ID="NAC_SOC_SYS_44.07.33.32_NAC"\n')
+            for firmware in main.projection.FIRMWARES:
+                self.assertEqual(
+                    main.check_firmware(f'NAME="NAC"\nVERSION_ID="NAC_SOC_SYS_{firmware}_NAC"\n'),
+                    firmware,
+                )
         progress.assert_not_called()
 
     def test_other_44_releases_warn_and_continue(self):

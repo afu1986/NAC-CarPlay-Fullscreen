@@ -1,11 +1,10 @@
-# NAC CarPlay Fullscreen
+# NAC Carplay AndroidAuto fullscreen
 
 English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 
-Fullscreen **Apple CarPlay** with sidebar and touch switching.
-Accepts **NAC Wave 4 `44.x.x.x`** with a **WHD 1920×720** panel when the verified file hashes and storage layout match.
-**Vehicle testing covers EUR `44.07.33.32` only.**
-**Android Auto is unsupported.**
+**Apple CarPlay and Android Auto fullscreen** for NAC Wave 4 with a **WHD 1920×720** panel.
+The combined update targets firmware **`42.03.31.32` and `44.07.33.32`** and includes wired Android Auto auto-entry.
+Other `44.x.x.x` versions use the legacy CarPlay-only profile when their file hashes and mounts match.
 
 > [!WARNING]
 > **Read before modifying your NAC.**
@@ -22,7 +21,7 @@ Accepts **NAC Wave 4 `44.x.x.x`** with a **WHD 1920×720** panel when the verifi
 
 ## Install
 
-**Windows x64 EXE.** Download `NAC-CarPlay-Fullscreen.exe` from [GitHub Releases](https://github.com/afu1986/NAC-CarPlay-Fullscreen/releases) to a writable folder and double-click it. Choose your language and start with **Check**. Python and WSL are unnecessary. The EXE uses the Windows OpenSSH Client and stores backups next to the executable.
+**Windows x64 EXE.** Download `NAC-Carplay-AndroidAuto-fullscreen.exe` from [GitHub Releases](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/releases) to a writable folder and double-click it. Choose your language and start with **Check**. Python and WSL are unnecessary. The EXE uses the Windows OpenSSH Client and stores backups next to the executable.
 
 The Python entry point requires Python 3.9+ and OpenSSH on macOS, Linux or Windows.
 Both entry points require existing authorized `root` SSH access to the NAC.
@@ -42,7 +41,7 @@ python3 main.py --lang en --install 192.168.1.100
 ```
 
 - `--validate-payload` checks the local recipe and helpers. Add `--stock-root DIRECTORY`
-  to verify generated files against matching stock files under their original NAC paths.
+  to verify generated files for the legacy CarPlay profile against matching stock files under their original NAC paths.
 - `--check` checks compatibility and installation status. `--install` verifies a backup,
   writes and checks the files, then reboots the NAC. Use `--no-reboot` for a manual reboot.
 - Omit `--lang` for the language menu in an interactive terminal, or choose `en`, `fr` or `zh-TW`.
@@ -59,9 +58,11 @@ Use `--details` for extra diagnostics.
 
 ## Known limits
 
+- Wired Android Auto auto-entry requires a confirmed safe foreground and gear state. Use the factory icon if it does not open.
+- The combined update was tested on a `42.03.31.32` bench unit and on a `44.07.33.32` vehicle.
 - Compatibility checks cover the firmware family, panel mode, file hashes and storage mounts.
   Incompatible files or temporary mounts over targets stop installation.
-- The tool checks 12 targets and can write 11. The shared `ScreenAreas.ini` must match the factory hash.
+- The combined profile checks 37 targets. The `44.07.33.32` profile requires the factory `ScreenAreas.ini`.
 - On one vehicle, fullscreen persisted after a power cycle and the reversing image kept its normal proportions.
   Factory sidebars may disappear when opening the factory menu or shifting directly into reverse from CarPlay.
 - The DS icon may linger after a cold start. The physical right edge can be slightly cropped even if screenshots show

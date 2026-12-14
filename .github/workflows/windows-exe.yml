@@ -12,6 +12,7 @@ on:
       - 'main.py'
       - 'languages.py'
       - 'components/carplay_fullscreen/**'
+      - 'components/projection/**'
       - 'tests/**'
 
 permissions:
@@ -46,8 +47,8 @@ jobs:
 
           messages = ["Validated recipe", "Structure de la recette", "已核對"]
           with tempfile.TemporaryDirectory(prefix="NAC executable ") as directory:
-              exe = pathlib.Path(directory) / "NAC-CarPlay-Fullscreen.exe"
-              shutil.copyfile("dist/NAC-CarPlay-Fullscreen.exe", exe)
+              exe = pathlib.Path(directory) / "NAC-Carplay-AndroidAuto-fullscreen.exe"
+              shutil.copyfile("dist/NAC-Carplay-AndroidAuto-fullscreen.exe", exe)
               for number, message in enumerate(messages, 1):
                   result = subprocess.run([str(exe)], cwd=directory,
                                           input=f"{number}\n4\n\n".encode("utf-8"),
@@ -55,13 +56,13 @@ jobs:
                   assert message in result.stdout.decode("utf-8"), result.stdout
               result = subprocess.run([str(exe), "--version"], cwd=directory,
                                       capture_output=True, check=True, timeout=45)
-              assert b"NAC CarPlay Fullscreen" in result.stdout, result.stdout
+              assert b"NAC Carplay AndroidAuto fullscreen" in result.stdout, result.stdout
       - uses: actions/upload-artifact@v4
         with:
-          name: NAC-CarPlay-Fullscreen-Windows-x64
+          name: NAC-Carplay-AndroidAuto-fullscreen-Windows-x64
           path: |
-            dist/NAC-CarPlay-Fullscreen.exe
-            dist/NAC-CarPlay-Fullscreen.exe.sha256
+            dist/NAC-Carplay-AndroidAuto-fullscreen.exe
+            dist/NAC-Carplay-AndroidAuto-fullscreen.exe.sha256
           if-no-files-found: error
 
   release:
@@ -74,7 +75,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: NAC-CarPlay-Fullscreen-Windows-x64
+          name: NAC-Carplay-AndroidAuto-fullscreen-Windows-x64
           path: release
       - name: Verify and publish the preview
         env:
@@ -83,9 +84,9 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           cd release
-          tr -d '\r' < NAC-CarPlay-Fullscreen.exe.sha256 | sha256sum --check --strict
+          tr -d '\r' < NAC-Carplay-AndroidAuto-fullscreen.exe.sha256 | sha256sum --check --strict
           cat > "$RUNNER_TEMP/windows-release-notes.md" <<'EOF'
-          Download `NAC-CarPlay-Fullscreen.exe` to a writable folder and double-click it. Choose your language and start with **Check**.
+          Download `NAC-Carplay-AndroidAuto-fullscreen.exe` to a writable folder and double-click it. Choose your language and start with **Check**.
 
           Windows x64 preview. Requires Windows OpenSSH Client and existing authorized SSH access to the NAC. Python and WSL are unnecessary.
 
@@ -94,4 +95,4 @@ jobs:
           gh release create "$RELEASE_TAG" --verify-tag --prerelease --latest=false \
             --title "Windows x64 preview ${RELEASE_TAG%%-windows-preview*}" \
             --notes-file "$RUNNER_TEMP/windows-release-notes.md" \
-            NAC-CarPlay-Fullscreen.exe NAC-CarPlay-Fullscreen.exe.sha256
+            NAC-Carplay-AndroidAuto-fullscreen.exe NAC-Carplay-AndroidAuto-fullscreen.exe.sha256

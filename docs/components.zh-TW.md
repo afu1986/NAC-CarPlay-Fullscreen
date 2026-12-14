@@ -2,8 +2,8 @@
 
 [English](components.md) · [Français](components.fr.md) · 繁體中文
 
-目前工具只載入 `components/carplay_fullscreen/`。
-下列結構用於規劃加入第二個功能。
+工具依 NAC 韌體選擇 `components/projection/` 的 CarPlay 與 Android Auto 合併配置，
+或 `components/carplay_fullscreen/` 的舊版 CarPlay 配置。
 
 | 層級 | 職責 |
 | --- | --- |
