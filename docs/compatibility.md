@@ -11,6 +11,19 @@ The installer targets PSA NAC Wave 4 head units with a WHD 1920×720 panel. Matc
 
 Vehicle model and year are omitted because the published evidence establishes the head unit and panel. [Submit a compatibility report](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new?template=compatibility-report.md).
 
+## CarPlay display size on 44.07.33.32
+
+The same CarPlay library is installed for both WHD screens. The NAC selects a display profile at runtime from its configured display timing, vehicle brand, and model line (carline). Both profiles advertise a `1920×720` video stream. The patch sets the physical width in each profile's existing firmware branch, alongside its stock physical height.
+
+| Firmware display profile | WHD screen | Advertised physical size |
+| --- | --- | --- |
+| 4 | 10.25-inch | 243 × 91 mm |
+| 5 | 12.3-inch | 291 × 109 mm |
+
+- A separate test using 243 × 91 mm on a 10.25-inch NAC Wave 4 running `44.07.33.32` corrected horizontal compression while keeping CarPlay fullscreen.
+- The new profile-dependent patch was verified offline against the matching stock `libCarPlayAL.so.1.0.0`. Both installer recipes produced the same expected SHA-256.
+- The 12.3-inch profile retains the previously advertised 291 × 109 mm.
+
 ## What has been observed
 
 - The changes expand the CarPlay video declaration from **1200×720** to **1920×720**. The combined profile checks 37 targets, including the screen-area configuration. Wired Android Auto auto-entry waits for a confirmed safe foreground and gear state.
