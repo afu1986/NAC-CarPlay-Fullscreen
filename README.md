@@ -81,6 +81,8 @@ Simulated installation using the actual CLI.
 - The combined update was tested on a `42.03.31.32` bench unit and on a `44.07.33.32` vehicle.
 - Compatibility checks cover the firmware family, panel mode, file hashes and storage mounts.
   Incompatible files or temporary mounts over targets stop installation.
+- The installer recognizes NAND with a UBIFS root on `ubi0_51` and eMMC with an ext4 root on
+  `/dev/mmcblk1p6`. The system and interface storage must be read-only for deployment preflight.
 - The combined profile checks 37 targets. The `44.07.33.32` profile requires the factory `ScreenAreas.ini`.
 - On one vehicle, fullscreen persisted after a power cycle and the reversing image kept its normal proportions.
   Factory sidebars may disappear when opening the factory menu or shifting directly into reverse from CarPlay.
