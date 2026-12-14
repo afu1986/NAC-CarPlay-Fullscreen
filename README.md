@@ -23,6 +23,12 @@ Independent project. Check the head unit, firmware and panel before installing.
 >   If the NAC cannot boot or accept SSH connections, the installer cannot restore it.
 >   Professional repair or replacement may be necessary.
 
+## Bench photos
+
+| Apple CarPlay | Android Auto |
+| --- | --- |
+| ![Fullscreen Apple CarPlay on a WHD bench display](docs/images/carplay-fullscreen.jpg) | ![Fullscreen Android Auto on a WHD bench display](docs/images/android-auto-fullscreen.jpg) |
+
 ## Install
 
 **Windows x64 EXE.** Download `NAC-Carplay-AndroidAuto-fullscreen.exe` from [GitHub Releases](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/releases) to a writable folder and double-click it. Choose your language and start with **Check**. Python and WSL are unnecessary. The EXE uses the Windows OpenSSH Client and stores backups next to the executable.

@@ -24,6 +24,12 @@ Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’
 >   Si le NAC ne démarre plus ou n’accepte plus les connexions SSH, l’installateur ne peut pas le restaurer.
 >   Une réparation professionnelle ou un remplacement peut être nécessaire.
 
+## Photos sur banc
+
+| Apple CarPlay | Android Auto |
+| --- | --- |
+| ![Apple CarPlay en plein écran sur un écran WHD de banc](docs/images/carplay-fullscreen.jpg) | ![Android Auto en plein écran sur un écran WHD de banc](docs/images/android-auto-fullscreen.jpg) |
+
 ## Installation
 
 **EXE Windows x64.** Téléchargez `NAC-Carplay-AndroidAuto-fullscreen.exe` depuis les [versions GitHub](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/releases) vers un dossier accessible en écriture, puis double-cliquez dessus. Choisissez votre langue et commencez par **Vérifier**. L’exécutable fonctionne sans Python ni WSL. Il utilise le client OpenSSH pour Windows et conserve les sauvegardes dans le même dossier.

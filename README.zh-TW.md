@@ -20,6 +20,12 @@
 > - **還原限制**。請停妥車輛、維持供電穩定，並保留經校驗的備份。
 >   若主機無法開機或無法透過 SSH 連線，工具便無法還原，可能需要送修或更換主機。
 
+## 台架實拍
+
+| Apple CarPlay | Android Auto |
+| --- | --- |
+| ![WHD 台架螢幕顯示 Apple CarPlay 滿版](docs/images/carplay-fullscreen.jpg) | ![WHD 台架螢幕顯示 Android Auto 滿版](docs/images/android-auto-fullscreen.jpg) |
+
 ## 安裝
 
 **Windows x64 EXE**。從 [GitHub Releases](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/releases) 下載 `NAC-Carplay-AndroidAuto-fullscreen.exe` 到可寫入的資料夾，直接雙擊。選擇語系後先做**檢查**。電腦需要 Windows OpenSSH 用戶端與既有的 SSH 存取，備份會儲存在 EXE 旁的資料夾。
