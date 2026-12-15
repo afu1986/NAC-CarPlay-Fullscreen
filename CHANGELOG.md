@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.5
+
+- Adds an optional CarPlay layout with an 8 px right margin and a sidebar touch fix for head units that match the verified `44.07.33.32` projection recipe. The Windows menu and `--right-margin` expose the same option.
+- Centered CarPlay stays the default. Switching layouts preserves CarPlay display declarations and USB event-driven Android Auto auto-entry.
+
 ## 0.3.4
 
 - Recognizes NAC Wave 4 from the head unit’s system identity and chooses the projection profile using verified file hashes. Other Wave 4 firmware revisions can use the combined CarPlay and Android Auto profile when all required files match.

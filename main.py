@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.4"
+VERSION = "0.3.5"
 TITLE = "NAC Carplay AndroidAuto fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -500,6 +500,8 @@ def arguments(argv=None):
     operations.add_argument("--install", action="store_true", help=t("Back up and install the component."))
     operations.add_argument("--restore", type=Path, metavar="BACKUP", help=t("Restore a backup from this NAC."))
     operations.add_argument("--validate-payload", action="store_true", help=t("Validate the offline recipe and helpers."))
+    parser.add_argument("--right-margin", action="store_true",
+                        help=t("Use an 8 px CarPlay right margin with the sidebar touch fix."))
     parser.add_argument("--stock-root", type=Path, metavar="DIRECTORY",
                         help=t("Also verify patched output against local stock files in this directory."))
     parser.add_argument("--no-reboot", action="store_true",
@@ -510,6 +512,8 @@ def arguments(argv=None):
         parser.error("--stock-root requires --validate-payload")
     if args.no_reboot and not args.install:
         parser.error("--no-reboot requires --install")
+    if args.right_margin and not (args.check or args.install):
+        parser.error("--right-margin requires --check or --install")
     if not (args.check or args.install or args.restore or args.validate_payload):
         parser.print_help()
         return None
@@ -528,12 +532,15 @@ def main(argv=None, *, banner=True):
         return 0
     DETAILS = args.details
     legacy_targets = load_targets()
-    projection_profiles = [(label, projection.load_targets(label)) for label in projection.FIRMWARES]
+    projection_profiles = [(label, projection.load_targets(label, layout="centered"))
+                           for label in projection.FIRMWARES]
+    margin_firmware = projection.RIGHT_MARGIN_FIRMWARE
+    margin_profile = (margin_firmware, projection.load_targets(margin_firmware, layout="right-margin"))
     carplay_al = next(item for label, targets in projection_profiles if label == FIRMWARE
                       for item in targets if item.path == projection.CARPLAY_AL)
     carplay_targets = [carplay_al if item.path == projection.CARPLAY_AL else item for item in legacy_targets]
     if args.validate_payload:
-        for _, targets in projection_profiles:
+        for _, targets in (*projection_profiles, margin_profile):
             progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
         targets = carplay_targets
         progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
@@ -568,13 +575,14 @@ def main(argv=None, *, banner=True):
             profiles = [*projection_profiles, (None, carplay_targets)]
             if backup_dir:
                 recorded = (backup_dir / "profile.tsv").read_bytes()
-                profile = next((entry for entry in (*profiles, (None, legacy_targets))
+                prior_centered = (margin_firmware, projection.load_targets(margin_firmware))
+                profile = next((entry for entry in (*profiles, margin_profile, prior_centered, (None, legacy_targets))
                                 if recorded == profile_manifest(entry[1])), None)
                 if profile is None:
                     raise InstallerError(t("The backup manifest does not match this installer."))
                 verify_backup_device(backup_dir, connection)
             else:
-                profile = compatible_profile(connection, profiles)
+                profile = compatible_profile(connection, [margin_profile] if args.right_margin else profiles)
             recipe, targets = profile
             full_projection = recipe is not None
             payload, manifest = build_payload(

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import main
+import windows_launcher
 
 
 class FirmwareTests(unittest.TestCase):
@@ -53,6 +54,34 @@ class FirmwareTests(unittest.TestCase):
         reply = "".join(f"{path} {'0' * 64}\n" for path in paths).encode()
         with self.assertRaises(main.ProfileError):
             main.compatible_profile(SimpleNamespace(run=lambda _: reply), profiles)
+
+    def test_right_margin_and_centered_are_distinct_and_support_switching(self):
+        fw = main.projection.RIGHT_MARGIN_FIRMWARE
+        original = main.projection.load_targets(fw)
+        centered = main.projection.load_targets(fw, layout="centered")
+        margin = main.projection.load_targets(fw, layout="right-margin")
+        updated = [(old, new) for old, new in zip(centered, margin) if old.after != new.after]
+        self.assertEqual({new.path for _, new in updated}, main.projection.RIGHT_MARGIN_PATHS)
+        for old, new in updated:
+            self.assertIn(old.after, new.allowed)
+            self.assertIn(new.after, old.allowed)
+        self.assertEqual(len(centered), len(margin))
+        self.assertNotEqual(main.profile_manifest(original), main.profile_manifest(centered))
+        self.assertNotEqual(main.profile_manifest(centered), main.profile_manifest(margin))
+        with self.assertRaises(ValueError):
+            main.projection.load_targets("42.03.31.32", layout="right-margin")
+
+    def test_windows_check_and_install_pass_selected_layout(self):
+        for inputs, expected in (
+            (("1", "2", "192.168.1.100"), ("--check", "--right-margin")),
+            (("2", "", "192.168.1.100", "1"), ("--install",)),
+            (("2", "2", "192.168.1.100", "1"), ("--install", "--right-margin")),
+        ):
+            with self.subTest(inputs=inputs), patch.object(main, "choose_language", return_value="zh-TW"), patch.object(
+                main, "LANG", "en"
+            ), patch("builtins.input", side_effect=inputs), patch("builtins.print"):
+                self.assertEqual(windows_launcher.menu_arguments(),
+                                 ["--lang", "zh-TW", "--details", *expected, "192.168.1.100"])
 
 
 if __name__ == "__main__":

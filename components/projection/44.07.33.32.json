@@ -865,7 +865,31 @@
       "absent",
       "ba6d0ad7cbb9a704dc61659a1aa3f7943de96a2a6181d9d07fd4aeff83f6bf7f",
       "83c5d04b61bb713749734d3bd80a4377c94bfedcb8aabc5b828d87c3d516b64e"
-    ]
+    ],
+    "layouts": {
+      "centered": {
+        "before": [
+          "4a7070c0d3e22d58cdcae22c1eda5aead0eef5be08bef6c27989f8b875e9bb59",
+          "5f3f5af773cadbcd862e5bf2d503c2af9768d0b735233e2204231ec963855e88",
+          "absent",
+          "ba6d0ad7cbb9a704dc61659a1aa3f7943de96a2a6181d9d07fd4aeff83f6bf7f",
+          "83c5d04b61bb713749734d3bd80a4377c94bfedcb8aabc5b828d87c3d516b64e",
+          "87190b36f455e499dc2ccb3e12deea23a332e4997dfb1070a9f7b5f73fb19b74"
+        ]
+      },
+      "right-margin": {
+        "before": [
+          "4a7070c0d3e22d58cdcae22c1eda5aead0eef5be08bef6c27989f8b875e9bb59",
+          "5f3f5af773cadbcd862e5bf2d503c2af9768d0b735233e2204231ec963855e88",
+          "absent",
+          "ba6d0ad7cbb9a704dc61659a1aa3f7943de96a2a6181d9d07fd4aeff83f6bf7f",
+          "83c5d04b61bb713749734d3bd80a4377c94bfedcb8aabc5b828d87c3d516b64e",
+          "41b77532d3aa687ec4ebea66001f452a98939c52652f650a83c741c1fcfc8614"
+        ],
+        "after": "87190b36f455e499dc2ccb3e12deea23a332e4997dfb1070a9f7b5f73fb19b74",
+        "helper": "right-margin/foreground.sh"
+      }
+    }
   },
   {
     "path": "opt/nac-carplay-fullscreen/sidebar-picking",
@@ -1276,6 +1300,80 @@
           "a0e30020a0e37f3700e3cfc200e30e1080e81eff2fe1"
         ]
       ]
+    },
+    "layouts": {
+      "centered": {
+        "before": [
+          "1b08f6d2d73de42dcd9c12b9ab59865ad8cc55310bab1f7a9cffbc18f3bb1c9f",
+          "6841e16cdba3536285cbc9f2ebaaed29dffe1567aa2b7b9b72217464b6288245",
+          "b26eff8b038d9f9e444911d4c1453eaca464833e7cf736240853078b910f5100"
+        ],
+        "patches": {
+          "b26eff8b038d9f9e444911d4c1453eaca464833e7cf736240853078b910f5100": [
+            [
+              398540,
+              398541,
+              "7f"
+            ]
+          ]
+        }
+      },
+      "right-margin": {
+        "before": [
+          "1b08f6d2d73de42dcd9c12b9ab59865ad8cc55310bab1f7a9cffbc18f3bb1c9f",
+          "6841e16cdba3536285cbc9f2ebaaed29dffe1567aa2b7b9b72217464b6288245",
+          "c7c5dddcfe61d15ca1f61a8d966248b46ab14bb8d70c25730dc73b6e4ca5585b"
+        ],
+        "after": "b26eff8b038d9f9e444911d4c1453eaca464833e7cf736240853078b910f5100",
+        "patches": {
+          "1b08f6d2d73de42dcd9c12b9ab59865ad8cc55310bab1f7a9cffbc18f3bb1c9f": [
+            [
+              398532,
+              398533,
+              "00"
+            ],
+            [
+              398534,
+              398535,
+              "a0"
+            ],
+            [
+              398540,
+              398541,
+              "77"
+            ]
+          ],
+          "6841e16cdba3536285cbc9f2ebaaed29dffe1567aa2b7b9b72217464b6288245": [
+            [
+              146208,
+              146209,
+              "00"
+            ],
+            [
+              146224,
+              146225,
+              "00"
+            ],
+            [
+              398520,
+              398533,
+              "000052e318109105bfcdfe0a00"
+            ],
+            [
+              398534,
+              398556,
+              "a0e30020a0e3773700e3cfc200e30e1080e81eff2fe1"
+            ]
+          ],
+          "c7c5dddcfe61d15ca1f61a8d966248b46ab14bb8d70c25730dc73b6e4ca5585b": [
+            [
+              398540,
+              398541,
+              "77"
+            ]
+          ]
+        }
+      }
     }
   },
   {

@@ -64,6 +64,15 @@ def menu_arguments():
         if not backup or backup.startswith("-"):
             return None
         argv.append(backup)
+    else:
+        print(f"1. {translate('Centered CarPlay')}")
+        print(f"2. {translate('CarPlay right margin (8 px) with sidebar touch fix')}")
+        while True:
+            layout = input(translate("Select CarPlay layout [1–2, Enter = 1]: ")).strip() or "1"
+            if layout in {"1", "2"}:
+                break
+        if layout == "2":
+            argv.append("--right-margin")
 
     while True:
         address = input(translate("Current NAC IPv4 address: ")).strip()

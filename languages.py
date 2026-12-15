@@ -105,6 +105,10 @@ Files were written. Reboot the NAC to load the complete change.|Fichiers écrits
 Kept remote recovery files at {path}.|Fichiers de récupération conservés sur le NAC dans {path}.|車機暫存還原檔已保留於 {path}。
 The backup failed SHA-256 verification.|La vérification SHA-256 de la sauvegarde a échoué.|備份未通過 SHA-256 校驗。
 The head unit did not identify itself as NAC Wave 4.|L’autoradio ne s’identifie pas comme un NAC Wave 4.|車機的系統識別未確認為 NAC Wave 4。
+Use an 8 px CarPlay right margin with the sidebar touch fix.|Prévoir une marge droite CarPlay de 8 px et corriger le tactile des barres latérales.|CarPlay 右側預留 8 px，並套用側欄觸控修正。
+Centered CarPlay|CarPlay centré|CarPlay 置中
+CarPlay right margin (8 px) with sidebar touch fix|Marge droite CarPlay de 8 px et correction du tactile des barres latérales|CarPlay 右側預留 8 px（含側欄觸控修正）
+Select CarPlay layout [1–2, Enter = 1]: |Choisissez la disposition CarPlay [1–2, Entrée = 1] : |選擇 CarPlay 版面［1–2，Enter 為 1］：
 Detected {firmware}. Vehicle testing covers only {tested}. The verified file hashes still apply.|Version {firmware} détectée. Les essais sur véhicule portent uniquement sur {tested}. Les empreintes de fichiers vérifiées restent exigées.|已辨識 {firmware}。目前僅在 {tested} 通過實車測試，檔案仍須符合已驗證的 SHA-256。
 The NAC returned an invalid staging path.|Le NAC a renvoyé un chemin temporaire invalide.|車機回報的暫存路徑無效。
 The NAC operation failed (exit status {status}).|Échec de l’opération sur le NAC (code {status}).|車機操作失敗（狀態碼 {status}）。

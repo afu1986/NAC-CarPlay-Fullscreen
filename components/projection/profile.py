@@ -10,6 +10,11 @@ from components.carplay_fullscreen.profile import ProfileError, sha
 
 DIRECTORY = Path(__file__).resolve().parent
 FIRMWARES = ("42.03.31.32", "44.07.33.32")
+RIGHT_MARGIN_FIRMWARE = "44.07.33.32"
+RIGHT_MARGIN_PATHS = {
+    "usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0",
+    "opt/nac-carplay-fullscreen/foreground.sh",
+}
 AUTO_SERVICE = "nac-aa-auto-open.service"
 CARPLAY_AL = "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0"
 HASH = re.compile(r"[a-f0-9]{64}")
@@ -73,12 +78,24 @@ class Target:
         return apply_edits(data, self.stock_edits, self.before, self.path)
 
 
-def load_targets(firmware):
-    if firmware not in FIRMWARES:
+def load_targets(firmware, *, layout=None):
+    if firmware not in FIRMWARES or layout not in (None, "centered", "right-margin"):
         raise ValueError("Unknown projection profile")
+    if layout == "right-margin" and firmware != RIGHT_MARGIN_FIRMWARE:
+        raise ValueError("Unknown right-margin profile")
     rows = json.loads((DIRECTORY / f"{firmware}.json").read_text(encoding="utf-8"))
+    layout_paths = {row["path"] for row in rows if "layouts" in row}
+    if layout_paths != (RIGHT_MARGIN_PATHS if firmware == RIGHT_MARGIN_FIRMWARE else set()):
+        raise ValueError("Invalid projection layout targets")
     targets = []
     for row in rows:
+        if layout is not None and "layouts" in row:
+            choice = row["layouts"][layout]
+            if set(choice) - {"before", "after", "helper", "patches"}:
+                raise ValueError("Invalid projection layout changes")
+            if "patches" in choice:
+                choice = {**choice, "patches": {**row["patches"], **choice["patches"]}}
+            row = {**row, **choice}
         path, mode, after = (row[key] for key in ("path", "permissions", "after"))
         allowed = tuple(row["before"])
         relative = PurePosixPath(path)
@@ -95,7 +112,10 @@ def load_targets(firmware):
         variants = {}
         stock_edits = None
         if "helper" in row:
-            if row["helper"] not in {relative.name, f"{firmware}/{relative.name}"}:
+            helpers = {relative.name, f"{firmware}/{relative.name}"}
+            if layout == "right-margin" and path in RIGHT_MARGIN_PATHS:
+                helpers.add(f"right-margin/{relative.name}")
+            if row["helper"] not in helpers:
                 raise ValueError("Invalid projection helper path")
             if "absent" not in allowed or mode == "preserve":
                 raise ValueError("Invalid helper compatibility")

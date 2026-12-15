@@ -6,6 +6,8 @@
 L’installateur identifie le NAC Wave 4 et sélectionne le profil compatible à partir des empreintes de fichiers. Le profil combiné inclut l’ouverture automatique d’Android Auto par USB et a été testé sur les versions **`42.03.31.32` et `44.07.33.32`**. Le profil CarPlay seul est proposé lorsque seuls les fichiers CarPlay correspondent.
 CarPlay utilise le type d’écran d’origine pour déclarer `288×109 mm` sur les écrans de 12,3 pouces et `243×91 mm` sur ceux de 10,25 pouces. La vidéo reste en `1920×720` dans les deux cas.
 
+CarPlay est centré par défaut. Si le bord droit est rogné sur l’écran, choisissez **Marge droite CarPlay de 8 px et correction du tactile des barres latérales** dans **Vérifier** ou **Installer** dans le menu Windows, ou ajoutez `--right-margin` à `--check` ou `--install`. Cette option utilise les fichiers de projection validés sur un véhicule en `44.07.33.32`. Pour revenir à la disposition initiale, choisissez de nouveau CarPlay centré.
+
 Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’installation.
 
 [Compatibilité](docs/compatibility.md) · [Installation](#installation) · [Limites](#limites-connues) · [Restauration](#restauration)
