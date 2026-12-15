@@ -1,6 +1,7 @@
 """Check the firmware family gate independently of patch compatibility."""
 
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import main
@@ -11,30 +12,47 @@ class FirmwareTests(unittest.TestCase):
         with patch.object(main, "progress") as progress:
             for firmware in main.projection.FIRMWARES:
                 self.assertEqual(
-                    main.check_firmware(f'NAME="NAC"\nVERSION_ID="NAC_SOC_SYS_{firmware}_NAC"\n'),
+                    main.check_firmware(f'NAME="NAC\nWAVE_W4_NAC Linux"\nVERSION_ID="NAC_SOC_SYS_{firmware}_NAC"\n'),
                     firmware,
                 )
         progress.assert_not_called()
 
-    def test_other_44_releases_warn_and_continue(self):
-        for quote in ('"', "'", ""):
-            with self.subTest(quote=quote), patch.object(main, "progress") as progress:
-                main.check_firmware(f"VERSION_ID={quote}NAC_SOC_SYS_44.06.44.22_NAC{quote}\n")
-                self.assertEqual(progress.call_args.kwargs, {"firmware": "44.06.44.22", "tested": "44.07.33.32"})
+    def test_other_wave4_releases_warn_and_continue(self):
+        for version, quote in (("44.07.05.22", '"'), ("42.03.33.42", "'"), ("45.01.01.01", "")):
+            with self.subTest(version=version), patch.object(main, "progress") as progress:
+                release = f'NAME="NAC\nWAVE_W4_NAC Linux"\nVERSION_ID={quote}NAC_SOC_SYS_{version}_NAC{quote}\n'
+                self.assertEqual(main.check_firmware(release), version)
+                self.assertEqual(progress.call_args.kwargs["firmware"], version)
 
     def test_wrong_family_or_invalid_metadata_stops(self):
         for release in (
-            'VERSION_ID="NAC_SOC_SYS_42.03.33.42_NAC"',
-            'VERSION_ID="NAC_SOC_SYS_45.07.33.32_NAC"',
-            'VERSION_ID="NAC_SOC_SYS_144.07.33.32_NAC"',
-            'VERSION_ID="NAC_SOC_SYS_44.07.33.32_RCC"',
-            'VERSION_ID="NAC_SOC_SYS_44.07.33_NAC"',
-            'VERSION_ID="NAC_SOC_SYS_44.07.33.32_NAC',
+            'NAME="NAC\nWAVE_W3_NAC Linux"\nVERSION_ID="NAC_SOC_SYS_42.03.31.32_NAC"',
+            'VERSION_ID="NAC_SOC_SYS_44.07.33.32_NAC"',
+            'NAME="NAC\nWAVE_W4_NAC Linux"\nVERSION_ID="NAC_SOC_SYS_44.07.33.32_RCC"',
+            'NAME="NAC\nWAVE_W4_NAC Linux"\nVERSION_ID="NAC_SOC_SYS_44.07.33_NAC"',
+            'NAME="NAC\nWAVE_W4_NAC Linux"\nVERSION_ID="NAC_SOC_SYS_44.07.33.32_NAC',
             'PRETTY_NAME="NAC_SOC_SYS_44.07.33.32_NAC"',
             'VERSION_ID="NAC_SOC_SYS_44.07.33.32_NAC"\nVERSION_ID="NAC_SOC_SYS_42.03.33.42_NAC"',
         ):
             with self.subTest(release=release), self.assertRaises(main.InstallerError):
                 main.check_firmware(release)
+
+    def test_file_hashes_choose_combined_or_carplay_only(self):
+        combined = main.projection.load_targets("44.07.33.32")
+        carplay_paths = {item.path for item in main.load_targets()}
+        combined_map = {item.path: item for item in combined}
+        carplay = [combined_map[item.path] if item.path == main.projection.CARPLAY_AL else item
+                   for item in main.load_targets()]
+        profiles = [("44.07.33.32", combined), (None, carplay)]
+        paths = sorted(set(combined_map) | carplay_paths)
+        for profile in profiles:
+            with self.subTest(profile=profile[0]):
+                installed = {item.path: item.allowed[0] for item in profile[1]}
+                reply = "".join(f"{path} {installed.get(path, 'absent')}\n" for path in paths).encode()
+                self.assertEqual(main.compatible_profile(SimpleNamespace(run=lambda _: reply), profiles), profile)
+        reply = "".join(f"{path} {'0' * 64}\n" for path in paths).encode()
+        with self.assertRaises(main.ProfileError):
+            main.compatible_profile(SimpleNamespace(run=lambda _: reply), profiles)
 
 
 if __name__ == "__main__":

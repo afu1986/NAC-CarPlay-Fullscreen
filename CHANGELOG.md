@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- Recognizes NAC Wave 4 from the head unit’s system identity and chooses the projection profile using verified file hashes. Other Wave 4 firmware revisions can use the combined CarPlay and Android Auto profile when all required files match.
+- Fullscreen projection still requires a WHD 1920×720 panel. Installations retain the CarPlay panel-size declaration rules and USB event-driven Android Auto auto-entry from 0.3.3.
+
 ## 0.3.3
 
 - CarPlay uses the factory panel type to advertise `288×109 mm` for 12.3-inch screens and `243×91 mm` for 10.25-inch screens. Both retain `1920×720` video.

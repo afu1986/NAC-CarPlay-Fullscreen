@@ -104,8 +104,7 @@ if [ "$manage_info" -eq 1 ]; then
     fi
 fi
 if [ "$manage_aa" -eq 1 ]; then
-    if ! grep -Eq '^VERSION_ID="?NAC_SOC_SYS_(42\.03\.31\.32|44\.07\.33\.32)_NAC(-r[0-9]+)?"?$' /etc/os-release ||
-       [ ! -x /usr/bin/dbus-send ] || [ ! -x /usr/bin/dlt-convert ] ||
+    if [ ! -x /usr/bin/dbus-send ] || [ ! -x /usr/bin/dlt-convert ] ||
        [ ! -f "/etc/systemd/system/$aa_app" ] || [ ! -f "/etc/systemd/system/$aa_player" ]; then
         event ANDROID_AUTO_SOURCE_MISMATCH
         exit 2
@@ -119,11 +118,6 @@ if [ "$manage_aa" -eq 1 ]; then
     if [ -e "/run/systemd/system/$aa_unit" ] || [ -L "/run/systemd/system/$aa_unit" ] ||
        [ -e /run/nac-aa-usb-experiment ]; then
         event ANDROID_AUTO_EXPERIMENT
-        exit 2
-    fi
-    if grep -Eq '^VERSION_ID="?NAC_SOC_SYS_44\.07\.33\.32_NAC(-r[0-9]+)?"?$' /etc/os-release &&
-       [ "$(digest /usr/share/ovip/ScreenManager/ScreenAreas.ini)" != 921bcf5eb653b0c239ccefa9ca2998487bea262ecb106c15538fbfd9ba9247d1 ]; then
-        event ANDROID_AUTO_SOURCE_MISMATCH
         exit 2
     fi
 fi

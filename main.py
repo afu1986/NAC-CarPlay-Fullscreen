@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.3"
+VERSION = "0.3.4"
 TITLE = "NAC Carplay AndroidAuto fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -119,19 +119,44 @@ def check_firmware(release):
               if line.startswith("VERSION_ID=")]
     match = None
     if len(values) == 1:
-        match = re.fullmatch(r"""(["']?)NAC_SOC_SYS_(44(?:\.[0-9]+){3}|42\.03\.31\.32)_NAC(?:-r[0-9]+)?\1""", values[0])
-    if match is None:
-        raise InstallerError(t("This tool requires NAC Wave 4 firmware 42.03.31.32 or the 44.x.x.x series."))
+        match = re.fullmatch(r"""(["']?)NAC_SOC_SYS_([0-9]+(?:\.[0-9]+){3})_NAC(?:-r[0-9]+)?\1""", values[0])
+    if match is None or not re.search(r"\bWAVE_W4_NAC\b", release):
+        raise InstallerError(t("The head unit did not identify itself as NAC Wave 4."))
     firmware = match[2]
     if firmware not in projection.FIRMWARES:
         progress("Detected {firmware}. Vehicle testing covers only {tested}. The verified file hashes still apply.",
-                 firmware=firmware, tested=FIRMWARE)
+                 firmware=firmware, tested=", ".join(projection.FIRMWARES))
     return firmware
 
 
 def profile_manifest(targets):
     return "".join(f"{item.path} {item.permissions} {item.after} {','.join(item.allowed)}\n"
                    for item in targets).encode()
+
+
+def compatible_profile(connection, profiles):
+    paths = sorted({item.path for _, targets in profiles for item in targets})
+    arguments = " ".join(shlex.quote("/" + path) for path in paths)
+    reply = connection.run(
+        f"for p in {arguments}; do "
+        'if [ -f "$p" ] && [ ! -L "$p" ]; then d=$(sha256sum "$p") || exit 1; d=${d%% *}; '
+        'elif [ ! -e "$p" ] && [ ! -L "$p" ]; then d=absent; else d=unexpected; fi; '
+        'printf "%s %s\\n" "${p#/}" "$d"; done'
+    ).decode().splitlines()
+    rows = [re.fullmatch(r"([a-zA-Z0-9_./@-]+) ([a-f0-9]{64}|absent|unexpected)", line) for line in reply]
+    if len(rows) != len(paths) or not all(rows) or {row[1] for row in rows} != set(paths):
+        raise InstallerError(t("Could not read or validate the required data."))
+    installed = {row[1]: row[2] for row in rows}
+
+    closest = None
+    for profile in profiles:
+        _, targets = profile
+        mismatches = [item.path for item in targets if installed[item.path] not in (item.after, *item.allowed)]
+        if not mismatches:
+            return profile
+        if closest is None or len(mismatches) < len(closest):
+            closest = mismatches
+    raise ProfileError("Unexpected firmware file at {path}.", closest[0])
 
 
 def build_payload(targets, read, *, full_projection=False):
@@ -503,11 +528,12 @@ def main(argv=None, *, banner=True):
         return 0
     DETAILS = args.details
     legacy_targets = load_targets()
-    carplay_al = next(item for item in projection.load_targets(FIRMWARE) if item.path == projection.CARPLAY_AL)
+    projection_profiles = [(label, projection.load_targets(label)) for label in projection.FIRMWARES]
+    carplay_al = next(item for label, targets in projection_profiles if label == FIRMWARE
+                      for item in targets if item.path == projection.CARPLAY_AL)
     carplay_targets = [carplay_al if item.path == projection.CARPLAY_AL else item for item in legacy_targets]
     if args.validate_payload:
-        for firmware in projection.FIRMWARES:
-            targets = projection.load_targets(firmware)
+        for _, targets in projection_profiles:
             progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
         targets = carplay_targets
         progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
@@ -538,16 +564,19 @@ def main(argv=None, *, banner=True):
         try:
             progress("Connecting to {host}.", host=connection.host)
             connection.open()
-            firmware = check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
-            full_projection = firmware in projection.FIRMWARES
-            targets = projection.load_targets(firmware) if full_projection else carplay_targets
-            if backup_dir and firmware.startswith("44."):
+            check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
+            profiles = [*projection_profiles, (None, carplay_targets)]
+            if backup_dir:
                 recorded = (backup_dir / "profile.tsv").read_bytes()
-                for candidate in (legacy_targets, carplay_targets):
-                    if recorded == profile_manifest(candidate):
-                        targets = candidate
-                        full_projection = False
-                        break
+                profile = next((entry for entry in (*profiles, (None, legacy_targets))
+                                if recorded == profile_manifest(entry[1])), None)
+                if profile is None:
+                    raise InstallerError(t("The backup manifest does not match this installer."))
+                verify_backup_device(backup_dir, connection)
+            else:
+                profile = compatible_profile(connection, profiles)
+            recipe, targets = profile
+            full_projection = recipe is not None
             payload, manifest = build_payload(
                 targets, lambda path: connection.run(f"cat {shlex.quote('/' + path)}"),
                 full_projection=full_projection,
@@ -557,7 +586,6 @@ def main(argv=None, *, banner=True):
                 progress("Staging archive size: {size:,} bytes.", size=len(payload))
             if backup_dir:
                 parse_backup(backup_dir, targets, manifest)
-                verify_backup_device(backup_dir, connection)
             stage = connection.run("mktemp -d /tmp/nac-oneclick.XXXXXX").decode().strip()
             if not re.fullmatch(STAGE_PATTERN, stage):
                 raise InstallerError(t("The NAC returned an invalid staging path."))
@@ -611,7 +639,7 @@ def main(argv=None, *, banner=True):
                 if error.returncode != 255:
                     raise
             return 0 if wait_for_reboot(
-                connection, previous, targets=targets if full_projection else (), firmware=firmware,
+                connection, previous, targets=targets if full_projection else (), firmware=recipe,
                 root_was_writable=root_was_writable,
             ) else 3
         finally:

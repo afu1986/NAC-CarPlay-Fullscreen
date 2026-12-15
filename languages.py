@@ -104,7 +104,7 @@ Fullscreen CarPlay is already installed.|CarPlay plein écran est déjà install
 Files were written. Reboot the NAC to load the complete change.|Fichiers écrits. Redémarrez le NAC pour appliquer tous les changements.|檔案已寫入。重開 NAC 後會載入完整修正。
 Kept remote recovery files at {path}.|Fichiers de récupération conservés sur le NAC dans {path}.|車機暫存還原檔已保留於 {path}。
 The backup failed SHA-256 verification.|La vérification SHA-256 de la sauvegarde a échoué.|備份未通過 SHA-256 校驗。
-This tool requires NAC Wave 4 firmware 42.03.31.32 or the 44.x.x.x series.|Cet outil nécessite un NAC Wave 4 sous la version 42.03.31.32 ou la série 44.x.x.x.|此工具需要 NAC Wave 4 的 42.03.31.32 或 44.x.x.x 系列韌體。
+The head unit did not identify itself as NAC Wave 4.|L’autoradio ne s’identifie pas comme un NAC Wave 4.|車機的系統識別未確認為 NAC Wave 4。
 Detected {firmware}. Vehicle testing covers only {tested}. The verified file hashes still apply.|Version {firmware} détectée. Les essais sur véhicule portent uniquement sur {tested}. Les empreintes de fichiers vérifiées restent exigées.|已辨識 {firmware}。目前僅在 {tested} 通過實車測試，檔案仍須符合已驗證的 SHA-256。
 The NAC returned an invalid staging path.|Le NAC a renvoyé un chemin temporaire invalide.|車機回報的暫存路徑無效。
 The NAC operation failed (exit status {status}).|Échec de l’opération sur le NAC (code {status}).|車機操作失敗（狀態碼 {status}）。

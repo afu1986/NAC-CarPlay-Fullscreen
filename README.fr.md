@@ -3,8 +3,7 @@
 [English](README.md) · Français · [繁體中文](README.zh-TW.md)
 
 **Apple CarPlay et Android Auto** en plein écran sur NAC Wave 4 avec **écran WHD 1920×720**.
-La mise à jour combinée cible les versions **`42.03.31.32` et `44.07.33.32`** et inclut l’ouverture automatique d’Android Auto par USB.
-Les autres versions `44.x.x.x` utilisent le profil CarPlay seul si les empreintes et les montages correspondent.
+L’installateur identifie le NAC Wave 4 et sélectionne le profil compatible à partir des empreintes de fichiers. Le profil combiné inclut l’ouverture automatique d’Android Auto par USB et a été testé sur les versions **`42.03.31.32` et `44.07.33.32`**. Le profil CarPlay seul est proposé lorsque seuls les fichiers CarPlay correspondent.
 CarPlay utilise le type d’écran d’origine pour déclarer `288×109 mm` sur les écrans de 12,3 pouces et `243×91 mm` sur ceux de 10,25 pouces. La vidéo reste en `1920×720` dans les deux cas.
 
 Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’installation.
