@@ -9,8 +9,8 @@ import re
 from components.carplay_fullscreen.profile import ProfileError, sha
 
 DIRECTORY = Path(__file__).resolve().parent
-FIRMWARES = ("42.03.31.32", "44.07.33.32")
-RIGHT_MARGIN_FIRMWARE = "44.07.33.32"
+FIRMWARES = ("42.03.31.32", "44.06.44.22", "44.07.33.32")
+RIGHT_MARGIN_FIRMWARES = ("44.06.44.22", "44.07.33.32")
 RIGHT_MARGIN_PATHS = {
     "usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0",
     "opt/nac-carplay-fullscreen/foreground.sh",
@@ -81,11 +81,11 @@ class Target:
 def load_targets(firmware, *, layout=None):
     if firmware not in FIRMWARES or layout not in (None, "centered", "right-margin"):
         raise ValueError("Unknown projection profile")
-    if layout == "right-margin" and firmware != RIGHT_MARGIN_FIRMWARE:
+    if layout == "right-margin" and firmware not in RIGHT_MARGIN_FIRMWARES:
         raise ValueError("Unknown right-margin profile")
     rows = json.loads((DIRECTORY / f"{firmware}.json").read_text(encoding="utf-8"))
     layout_paths = {row["path"] for row in rows if "layouts" in row}
-    if layout_paths != (RIGHT_MARGIN_PATHS if firmware == RIGHT_MARGIN_FIRMWARE else set()):
+    if layout_paths != (RIGHT_MARGIN_PATHS if firmware in RIGHT_MARGIN_FIRMWARES else set()):
         raise ValueError("Invalid projection layout targets")
     targets = []
     for row in rows:
@@ -112,7 +112,7 @@ def load_targets(firmware, *, layout=None):
         variants = {}
         stock_edits = None
         if "helper" in row:
-            helpers = {relative.name, f"{firmware}/{relative.name}"}
+            helpers = {relative.name, *(f"{version}/{relative.name}" for version in FIRMWARES)}
             if layout == "right-margin" and path in RIGHT_MARGIN_PATHS:
                 helpers.add(f"right-margin/{relative.name}")
             if row["helper"] not in helpers:

@@ -3,10 +3,10 @@
 English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 
 **CarPlay / Android Auto Fullscreen** for NAC Wave 4 with a **WHD 1920×720** panel.
-The installer identifies NAC Wave 4 and uses verified file hashes to choose the compatible projection profile. The CarPlay / Android Auto Fullscreen configuration includes wired Android Auto auto-entry and has been tested on **`42.03.31.32` and `44.07.33.32`**. Where only the CarPlay files match, the installer offers the CarPlay-only profile.
+The installer identifies NAC Wave 4 and uses verified file hashes to choose the compatible projection profile. The CarPlay / Android Auto Fullscreen configuration includes wired Android Auto auto-entry and has been tested on **`42.03.31.32`, `44.06.44.22` and `44.07.33.32`**. Where only the CarPlay files match, the installer offers the CarPlay-only profile.
 CarPlay uses the factory panel type to advertise `288×109 mm` on 12.3-inch screens and `243×91 mm` on 10.25-inch screens. Video remains `1920×720` on both.
 
-CarPlay is centered by default. If the physical screen clips the right edge, choose **CarPlay right margin (8 px) with sidebar touch fix** under **Check** or **Install** in the Windows menu, or add `--right-margin` to `--check` or `--install`. The option uses the projection files verified on a `44.07.33.32` vehicle. Choose the centered layout again to switch back.
+CarPlay is centered by default. If the physical screen clips the right edge, choose **CarPlay right margin (8 px) with sidebar touch fix** under **Check** or **Install** in the Windows menu, or add `--right-margin` to `--check` or `--install`. The option supports verified WHD projection files on `44.06.44.22` and `44.07.33.32`. Choose the centered layout again to switch back.
 
 Independent project. Check the head unit, firmware and panel before installing.
 
@@ -92,7 +92,7 @@ awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
 ## Known limits
 
 - Wired Android Auto auto-entry checks the USB session when a phone is plugged in and waits up to 15 seconds. It requires a confirmed safe foreground and gear state. Use the factory icon if it does not open.
-- The CarPlay / Android Auto Fullscreen configuration was tested on a `42.03.31.32` bench unit and on a `44.07.33.32` vehicle.
+- The CarPlay / Android Auto Fullscreen configuration was tested on a `42.03.31.32` bench unit and on `44.06.44.22` and `44.07.33.32` vehicles.
 - Compatibility checks cover the firmware family, panel mode, file hashes and storage mounts.
   Incompatible files or temporary mounts over targets stop installation.
 - The CarPlay / Android Auto Fullscreen configuration checks 40 targets. The `44.07.33.32` profile requires the factory `ScreenAreas.ini`.

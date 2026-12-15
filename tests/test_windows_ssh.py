@@ -81,6 +81,7 @@ class WindowsSshTests(unittest.TestCase):
     def test_first_reboot_poll_can_wait_for_adapter_to_appear(self):
         self.open_client(self.scan_line(self.key))
         results = [
+            subprocess.TimeoutExpired("ssh", 12),
             subprocess.CompletedProcess([], main.DEVICE_UNAVAILABLE_STATUS, b"", b"NAC_STATUS DEVICE_UNAVAILABLE\n"),
             subprocess.CompletedProcess([], 0, b"boot-after\nenabled\nactive\nactive\nactive\n", b""),
         ]
@@ -90,7 +91,7 @@ class WindowsSshTests(unittest.TestCase):
             patch.object(main, "progress"),
         ):
             self.assertTrue(main.wait_for_reboot(self.client, "boot-before"))
-        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_count, 3)
 
     def test_projection_reboot_checks_hashes_mounts_and_android_auto_service(self):
         self.open_client(self.scan_line(self.key))

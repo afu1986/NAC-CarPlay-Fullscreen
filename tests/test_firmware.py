@@ -56,18 +56,19 @@ class FirmwareTests(unittest.TestCase):
             main.compatible_profile(SimpleNamespace(run=lambda _: reply), profiles)
 
     def test_right_margin_and_centered_are_distinct_and_support_switching(self):
-        fw = main.projection.RIGHT_MARGIN_FIRMWARE
-        original = main.projection.load_targets(fw)
-        centered = main.projection.load_targets(fw, layout="centered")
-        margin = main.projection.load_targets(fw, layout="right-margin")
-        updated = [(old, new) for old, new in zip(centered, margin) if old.after != new.after]
-        self.assertEqual({new.path for _, new in updated}, main.projection.RIGHT_MARGIN_PATHS)
-        for old, new in updated:
-            self.assertIn(old.after, new.allowed)
-            self.assertIn(new.after, old.allowed)
-        self.assertEqual(len(centered), len(margin))
-        self.assertNotEqual(main.profile_manifest(original), main.profile_manifest(centered))
-        self.assertNotEqual(main.profile_manifest(centered), main.profile_manifest(margin))
+        for firmware in ("44.06.44.22", "44.07.33.32"):
+            with self.subTest(firmware=firmware):
+                original = main.projection.load_targets(firmware)
+                centered = main.projection.load_targets(firmware, layout="centered")
+                margin = main.projection.load_targets(firmware, layout="right-margin")
+                updated = [(old, new) for old, new in zip(centered, margin) if old.after != new.after]
+                self.assertEqual({new.path for _, new in updated}, main.projection.RIGHT_MARGIN_PATHS)
+                for old, new in updated:
+                    self.assertIn(old.after, new.allowed)
+                    self.assertIn(new.after, old.allowed)
+                self.assertEqual(len(centered), len(margin))
+                self.assertNotEqual(main.profile_manifest(original), main.profile_manifest(centered))
+                self.assertNotEqual(main.profile_manifest(centered), main.profile_manifest(margin))
         with self.assertRaises(ValueError):
             main.projection.load_targets("42.03.31.32", layout="right-margin")
 

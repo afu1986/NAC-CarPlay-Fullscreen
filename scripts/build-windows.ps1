@@ -12,6 +12,7 @@ python -m PyInstaller --noconfirm --clean --onefile --console --noupx `
   --add-data "${helpers}/sidebar-picking:${helpers}" `
   --add-data "${helpers}/nac-carplay-sidebar-picking.service:${helpers}" `
   --add-data "${projection}/42.03.31.32.json:${projection}" `
+  --add-data "${projection}/44.06.44.22.json:${projection}" `
   --add-data "${projection}/44.07.33.32.json:${projection}" `
   --add-data "${projection}/deploy.sh:${projection}" `
   --add-data "${projection}/helpers:${projection}/helpers" `

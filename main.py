@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.6"
+VERSION = "0.3.7"
 TITLE = "CarPlay / Android Auto Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -192,7 +192,7 @@ class Connection:
         trace = Path(self.control).with_name("ssh-host-key.log")
         trace.unlink(missing_ok=True)
         subprocess.run(
-            ["ssh", "-v", "-E", str(trace), "-o", "FingerprintHash=sha256",
+            ["ssh", "-C", "-v", "-E", str(trace), "-o", "FingerprintHash=sha256",
              "-o", "StrictHostKeyChecking=ask", "-o", "ConnectTimeout=7",
              "-o", "ControlPersist=90", "-S", self.control, "-MNf", self.host], check=True
         )
@@ -418,7 +418,7 @@ def wait_for_reboot(connection, previous, *, targets=(), firmware=None, root_was
     expected = None
     if targets:
         services = [projection.AUTO_SERVICE]
-        if firmware == FIRMWARE:
+        if firmware in projection.RIGHT_MARGIN_FIRMWARES:
             services.extend(("ovip-sys-connsrv-androidauto.service", "oip-pi-androidauto.service"))
         status += "".join(f" && systemctl is-active --quiet {service}" for service in services)
         root_access = "r[ow]" if root_was_writable else "ro"
@@ -434,11 +434,15 @@ def wait_for_reboot(connection, previous, *, targets=(), firmware=None, root_was
     deadline = started + 150
     next_report = started
     while time.monotonic() < deadline:
-        result = subprocess.run(
-            connection.command(status, reconnect=True),
-            input=expected,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        )
+        try:
+            result = subprocess.run(
+                connection.command(status, reconnect=True),
+                input=expected,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                timeout=12,
+            )
+        except subprocess.TimeoutExpired:
+            result = subprocess.CompletedProcess([], 255, b"", b"")
         if result.returncode == DEVICE_CHANGED_STATUS and b"NAC_STATUS DEVICE_CHANGED" in result.stderr.splitlines():
             raise InstallerError(t(EVENTS["DEVICE_CHANGED"]))
         rows = result.stdout.decode(errors="replace").splitlines()
@@ -534,13 +538,13 @@ def main(argv=None, *, banner=True):
     legacy_targets = load_targets()
     projection_profiles = [(label, projection.load_targets(label, layout="centered"))
                            for label in projection.FIRMWARES]
-    margin_firmware = projection.RIGHT_MARGIN_FIRMWARE
-    margin_profile = (margin_firmware, projection.load_targets(margin_firmware, layout="right-margin"))
+    margin_profiles = [(label, projection.load_targets(label, layout="right-margin"))
+                       for label in projection.RIGHT_MARGIN_FIRMWARES]
     carplay_al = next(item for label, targets in projection_profiles if label == FIRMWARE
                       for item in targets if item.path == projection.CARPLAY_AL)
     carplay_targets = [carplay_al if item.path == projection.CARPLAY_AL else item for item in legacy_targets]
     if args.validate_payload:
-        for _, targets in (*projection_profiles, margin_profile):
+        for _, targets in (*projection_profiles, *margin_profiles):
             progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
         targets = carplay_targets
         progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
@@ -575,14 +579,14 @@ def main(argv=None, *, banner=True):
             profiles = [*projection_profiles, (None, carplay_targets)]
             if backup_dir:
                 recorded = (backup_dir / "profile.tsv").read_bytes()
-                prior_centered = (margin_firmware, projection.load_targets(margin_firmware))
-                profile = next((entry for entry in (*profiles, margin_profile, prior_centered, (None, legacy_targets))
+                prior_centered = (FIRMWARE, projection.load_targets(FIRMWARE))
+                profile = next((entry for entry in (*profiles, *margin_profiles, prior_centered, (None, legacy_targets))
                                 if recorded == profile_manifest(entry[1])), None)
                 if profile is None:
                     raise InstallerError(t("The backup manifest does not match this installer."))
                 verify_backup_device(backup_dir, connection)
             else:
-                profile = compatible_profile(connection, [margin_profile] if args.right_margin else profiles)
+                profile = compatible_profile(connection, margin_profiles if args.right_margin else profiles)
             recipe, targets = profile
             full_projection = recipe is not None
             payload, manifest = build_payload(

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.7
+
+- Adds verified WHD `44.06.44.22` recipes for centered CarPlay, the optional 8 px right margin, and Android Auto fullscreen with wired auto-entry.
+- Retries stalled SSH status requests while waiting for the NAC to reboot.
+
 ## 0.3.6
 
 - Uses consistent English, French and Traditional Chinese names across the Windows installer, documentation and project website.

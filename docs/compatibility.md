@@ -5,6 +5,7 @@ The installer targets PSA NAC Wave 4 head units with a WHD 1920×720 panel. Matc
 | Configuration | Compatible profile | Vehicle evidence |
 | --- | --- | --- |
 | NAC Wave 4, `42.03.31.32`, WHD 1920×720 | CarPlay / Android Auto Fullscreen profile. | Fullscreen and wired Android Auto auto-entry tested on a bench unit. |
+| NAC Wave 4, `44.06.44.22`, WHD 1920×720 | CarPlay / Android Auto Fullscreen with centered or 8 px right-margin CarPlay. | Centered projection confirmed on one vehicle. The right-margin update persisted after reboot and the projection services started. |
 | NAC Wave 4, `44.07.33.32`, WHD 1920×720 | CarPlay / Android Auto Fullscreen profile. | Fullscreen and wired Android Auto auto-entry tested on one vehicle. |
 | Other NAC Wave 4 firmware, WHD 1920×720 | CarPlay / Android Auto Fullscreen or CarPlay-only profile based on matching file hashes. The storage layout must also pass. | No vehicle result established for this group. |
 | Non-WHD panels, other NAC generations, RCC and IVI | Outside this installer’s scope. | No support claim. |
