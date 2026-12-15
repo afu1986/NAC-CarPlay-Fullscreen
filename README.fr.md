@@ -22,6 +22,9 @@ Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’
 > - **Risque de panne.** L’installateur écrit dans le stockage système. Une coupure d’alimentation,
 >   une écriture interrompue ou une configuration incompatible peut provoquer un blocage,
 >   une perte de l’affichage ou du tactile, des redémarrages en boucle ou une panne irréversible du NAC.
+> - **Évitez de combiner des modifications de différents auteurs.** Elles peuvent interférer entre elles.
+>   Si vous savez évaluer les risques et résoudre les problèmes, [restaurez](#restauration)
+>   d’abord la configuration précédente avant d’essayer les modifications d’un autre auteur.
 > - **Récupération.** Intervenez véhicule à l’arrêt, avec une alimentation stable, et conservez la sauvegarde vérifiée.
 >   Si le NAC ne démarre plus ou n’accepte plus les connexions SSH, l’installateur ne peut pas le restaurer.
 >   Une réparation professionnelle ou un remplacement peut être nécessaire.
@@ -118,6 +121,12 @@ Après la restauration, redémarrez le NAC et lancez `--check` avec l’IPv4 act
 Utilisez les [tickets GitHub](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new/choose) pour signaler une configuration, un problème ou une idée. Consultez le [guide de contribution](CONTRIBUTING.md), la [politique de sécurité](SECURITY.md), le [journal des changements](CHANGELOG.md) et les [notes d’architecture](docs/components.fr.md).
 
 Projet maintenu par Justin Tsai (`afu1986`).
+
+## Projets connexes
+
+- [Omelnyk55/nac_unchained](https://github.com/Omelnyk55/nac_unchained)
+- [MightyNoa/NAC-CarPlay-Fullscreen-44.06](https://github.com/MightyNoa/NAC-CarPlay-Fullscreen-44.06)
+- [smeukinou/AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4)
 
 ## Préparation et licence
 

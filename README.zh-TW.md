@@ -19,6 +19,8 @@ CarPlay 預設置中。若實體螢幕右緣有裁切，可在 Windows 的「檢
 >   僅修改你有權變更的主機。
 > - **故障與損壞風險**。工具會寫入系統儲存空間。斷電、寫入中斷或配置不相容，可能造成當機、
 >   畫面或觸控失效、開機循環，甚至使 NAC 永久無法使用。
+> - **不建議混用不同作者的功能。** 這些修改可能互相干涉，無法保證相容。
+>   請在能自行判斷風險並處理問題的前提下，先[還原](#還原)先前的修改，再嘗試其他作者的功能。
 > - **還原限制**。請停妥車輛、維持供電穩定，並保留經校驗的備份。
 >   若主機無法開機或無法透過 SSH 連線，工具便無法還原，可能需要送修或更換主機。
 
@@ -112,6 +114,12 @@ python3 main.py --lang zh-TW --restore "/你的備份路徑" 192.168.1.100
 可透過 [GitHub Issues](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new/choose) 回報相容性、問題或提出功能建議。另見[貢獻指引](CONTRIBUTING.md)、[安全問題回報](SECURITY.md)、[更新紀錄](CHANGELOG.md)與[元件架構](docs/components.zh-TW.md)。
 
 由 Justin Tsai（`afu1986`）維護。
+
+## 相關專案
+
+- [Omelnyk55/nac_unchained](https://github.com/Omelnyk55/nac_unchained)
+- [MightyNoa/NAC-CarPlay-Fullscreen-44.06](https://github.com/MightyNoa/NAC-CarPlay-Fullscreen-44.06)
+- [smeukinou/AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4)
 
 ## 前導專案與授權
 

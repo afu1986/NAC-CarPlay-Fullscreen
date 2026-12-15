@@ -21,6 +21,9 @@ Independent project. Check the head unit, firmware and panel before installing.
 > - **Risk of failure.** The installer writes to system storage. A power loss, interrupted
 >   write or incompatible configuration can cause crashes, a loss of display or touch functions,
 >   a boot loop, or leave the NAC permanently unusable.
+> - **Avoid combining modifications from different authors.** They can interfere with one another.
+>   Only try another author’s modifications if you can assess the risks and handle problems.
+>   [Restore](#restore) your previous setup first.
 > - **Recovery.** Work with the vehicle parked and power stable, and keep the verified backup.
 >   If the NAC cannot boot or accept SSH connections, the installer cannot restore it.
 >   Professional repair or replacement may be necessary.
@@ -117,6 +120,12 @@ After restoring, reboot and run `--check` with the current IPv4.
 Report a configuration, a reproducible problem or a feature request through [Issues](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new/choose). See the [contribution guidelines](CONTRIBUTING.md), [security reporting instructions](SECURITY.md), [changelog](CHANGELOG.md) and [architecture notes](docs/components.md).
 
 Maintained by Justin Tsai (`afu1986`).
+
+## Related projects
+
+- [Omelnyk55/nac_unchained](https://github.com/Omelnyk55/nac_unchained)
+- [MightyNoa/NAC-CarPlay-Fullscreen-44.06](https://github.com/MightyNoa/NAC-CarPlay-Fullscreen-44.06)
+- [smeukinou/AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4)
 
 ## Credits and license
 
