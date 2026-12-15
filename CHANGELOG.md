@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8
+
+- Supports the eMMC/ext4 root filesystem alongside NAND/UBIFS, preserving the initial mount mode during installation and restore. Thanks to VLud for the report and foblas for [PR #3](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/pull/3).
+- Uses the factory WHD profiles to declare `243×91 mm` on 10.25-inch displays and `291×109 mm` on 12.3-inch displays with firmware `44.07.33.32`. Thanks to foblas for [PR #5](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/pull/5). The 10.25-inch profile has been tested in a vehicle. The 12.3-inch profile still needs a vehicle test.
+- For the [Peugeot 208 report in issue #4](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/4), start with **Check** and use the default centered layout when comparing the proportions of album art and icons.
+
 ## 0.3.7
 
 - Adds verified WHD `44.06.44.22` recipes for centered CarPlay, the optional 8 px right margin, and Android Auto fullscreen with wired auto-entry.
