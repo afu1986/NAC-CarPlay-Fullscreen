@@ -6,7 +6,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
-from components.carplay_fullscreen.profile import ProfileError, sha
+from components.carplay_fullscreen.profile import FIRMWARE, ProfileError, sha
 
 DIRECTORY = Path(__file__).resolve().parent
 FIRMWARES = ("42.03.31.32", "44.06.44.22", "44.07.33.32")
@@ -78,17 +78,21 @@ class Target:
         return apply_edits(data, self.stock_edits, self.before, self.path)
 
 
-def load_targets(firmware, *, layout=None):
+def load_targets(firmware, *, layout=None, previous_carplay_size=False):
     if firmware not in FIRMWARES or layout not in (None, "centered", "right-margin"):
         raise ValueError("Unknown projection profile")
     if layout == "right-margin" and firmware not in RIGHT_MARGIN_FIRMWARES:
         raise ValueError("Unknown right-margin profile")
+    if previous_carplay_size and firmware != FIRMWARE:
+        raise ValueError("Unknown previous CarPlay size profile")
     rows = json.loads((DIRECTORY / f"{firmware}.json").read_text(encoding="utf-8"))
     layout_paths = {row["path"] for row in rows if "layouts" in row}
     if layout_paths != (RIGHT_MARGIN_PATHS if firmware in RIGHT_MARGIN_FIRMWARES else set()):
         raise ValueError("Invalid projection layout targets")
     targets = []
     for row in rows:
+        if previous_carplay_size and row["path"] == CARPLAY_AL:
+            row = {**row, **row["previous"]}
         if layout is not None and "layouts" in row:
             choice = row["layouts"][layout]
             if set(choice) - {"before", "after", "helper", "patches"}:

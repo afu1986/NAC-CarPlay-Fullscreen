@@ -172,6 +172,7 @@ def build_payload(targets, read, *, full_projection=False):
 
         add("profile.tsv", manifest)
         add("deploy.sh", (directory / "deploy.sh").read_bytes())
+        add("mounts.sh", (projection.DIRECTORY / "mounts.sh").read_bytes())
         for item in targets:
             data = item.materialize(read)
             add("payload/" + item.path, data)
@@ -417,16 +418,15 @@ def wait_for_reboot(connection, previous, *, targets=(), firmware=None, root_was
     )
     expected = None
     if targets:
+        status = (projection.DIRECTORY / "mounts.sh").read_text(encoding="utf-8") + "\n" + status
         services = [projection.AUTO_SERVICE]
         if firmware in projection.RIGHT_MARGIN_FIRMWARES:
             services.extend(("ovip-sys-connsrv-androidauto.service", "oip-pi-androidauto.service"))
         status += "".join(f" && systemctl is-active --quiet {service}" for service in services)
-        root_access = "r[ow]" if root_was_writable else "ro"
+        root_access = "any" if root_was_writable else "ro"
         status += (
-            " && awk '$1==\"ubi0_51\" && $2==\"/\""
-            f" && (\",\" $4 \",\") ~ /,{root_access},/ {{root=1}}"
-            " $1==\"/dev/mmcblk1p2\" && $2==\"/mnt/mmc_ovip\" && (\",\" $4 \",\") ~ /,ro,/ {media=1}"
-            " END {exit !(root && media)}' /proc/mounts"
+            f" && detect_root_mount {root_access} >/dev/null"
+            " && verify_mount /dev/mmcblk1p2 /mnt/mmc_ovip ro"
             " && sha256sum -c - >/dev/null"
         )
         expected = "".join(f"{item.after}  /{item.path}\n" for item in targets).encode()
@@ -580,7 +580,19 @@ def main(argv=None, *, banner=True):
             if backup_dir:
                 recorded = (backup_dir / "profile.tsv").read_bytes()
                 prior_centered = (FIRMWARE, projection.load_targets(FIRMWARE))
-                profile = next((entry for entry in (*profiles, *margin_profiles, prior_centered, (None, legacy_targets))
+                previous_projection = [
+                    (FIRMWARE, projection.load_targets(FIRMWARE, layout=layout, previous_carplay_size=True))
+                    for layout in ("centered", "right-margin", None)
+                ]
+                previous_carplay_al = next(item for item in previous_projection[0][1]
+                                           if item.path == projection.CARPLAY_AL)
+                previous_carplay = [previous_carplay_al if item.path == projection.CARPLAY_AL else item
+                                    for item in legacy_targets]
+                restore_profiles = (
+                    *profiles, *margin_profiles, prior_centered, *previous_projection,
+                    (None, previous_carplay), (None, legacy_targets),
+                )
+                profile = next((entry for entry in restore_profiles
                                 if recorded == profile_manifest(entry[1])), None)
                 if profile is None:
                     raise InstallerError(t("The backup manifest does not match this installer."))

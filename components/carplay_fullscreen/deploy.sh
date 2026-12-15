@@ -2,6 +2,7 @@
 set -eu
 cd "$1"
 stage=$PWD
+. "$stage/mounts.sh"
 mode=$2
 unit=nac-carplay-sidebar-picking.service
 unit_file=etc/systemd/system/$unit
@@ -11,11 +12,6 @@ export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
 
 event() { printf 'NAC_STATUS %s\n' "$1" >&2; }
 digest() { sha256sum "$1" | cut -d ' ' -f 1; }
-verify_mount() {
-    awk -v device="$1" -v path="$2" -v flag="$3" '
-        $1 == device && $2 == path && ("," $4 ",") ~ ("," flag ",") {ok=1}
-        END {exit !ok}' /proc/mounts
-}
 actual() {
     if [ -f "/$1" ] && [ ! -L "/$1" ]; then
         digest "/$1"
@@ -40,15 +36,16 @@ link_state() {
 [ "$(id -u)" = 0 ]
 display_mode=$(cat /sys/class/graphics/fb0/mode)
 case "$display_mode" in U:1920x720*) event PANEL_OK ;; *) event UNSUPPORTED_PANEL; exit 2;; esac
-if verify_mount ubi0_51 / ro; then
-    root_mode=ro
-elif verify_mount ubi0_51 / rw; then
-    root_mode=rw
-else
+if ! root_mount=$(detect_root_mount any); then
+    printf 'Root mount (source type options): %s\n' "$(mount_entry / /proc/mounts || true)" >&2
     event ROOT_MOUNT_MISMATCH
     exit 2
 fi
+read -r root_device root_fs root_mode <<EOF
+$root_mount
+EOF
 if ! verify_mount /dev/mmcblk1p2 /mnt/mmc_ovip ro; then
+    printf 'Datastore mount (source type options): %s\n' "$(mount_entry /mnt/mmc_ovip /proc/mounts || true)" >&2
     event MEDIA_MOUNT_MISMATCH
     exit 2
 fi
@@ -182,7 +179,7 @@ cleanup() {
         event MEDIA_RO || status=2
     fi
     if [ "$root_writable" -eq 1 ] && [ "$root_mode" = ro ]; then
-        mount -t ubifs -o remount,ro ubi0_51 / && verify_mount ubi0_51 / ro &&
+        remount_root ro && verify_root_mount ro &&
         event ROOT_RO || status=2
     fi
     if [ "$stopped" -eq 1 ]; then
@@ -227,12 +224,12 @@ stopped=1
 event SERVICES_STOP
 if [ -f "/$unit_file" ]; then systemctl stop "$unit"; fi
 systemctl stop ovip-sys-conn-carplayapplication.service oip-pi-dipo.service
-verify_mount ubi0_51 / "$root_mode" || { event ROOT_MOUNT_MISMATCH; exit 2; }
+verify_root_mount "$root_mode" || { event ROOT_MOUNT_MISMATCH; exit 2; }
 if [ "$root_mode" = ro ]; then
     event ROOT_RW
-    mount -t ubifs -o remount,rw ubi0_51 /
+    remount_root rw
     root_writable=1
-    verify_mount ubi0_51 / rw
+    verify_root_mount rw
 else
     root_writable=1
 fi

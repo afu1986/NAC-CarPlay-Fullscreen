@@ -15,6 +15,7 @@ python -m PyInstaller --noconfirm --clean --onefile --console --noupx `
   --add-data "${projection}/44.06.44.22.json:${projection}" `
   --add-data "${projection}/44.07.33.32.json:${projection}" `
   --add-data "${projection}/deploy.sh:${projection}" `
+  --add-data "${projection}/mounts.sh:${projection}" `
   --add-data "${projection}/helpers:${projection}/helpers" `
   windows_launcher.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -4,7 +4,7 @@ English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 
 **CarPlay / Android Auto Fullscreen** for NAC Wave 4 with a **WHD 1920×720** panel.
 The installer identifies NAC Wave 4 and uses verified file hashes to choose the compatible projection profile. The CarPlay / Android Auto Fullscreen configuration includes wired Android Auto auto-entry and has been tested on **`42.03.31.32`, `44.06.44.22` and `44.07.33.32`**. Where only the CarPlay files match, the installer offers the CarPlay-only profile.
-CarPlay uses the factory panel type to advertise `288×109 mm` on 12.3-inch screens and `243×91 mm` on 10.25-inch screens. Video remains `1920×720` on both.
+CarPlay uses the factory panel type to advertise `291×109 mm` on 12.3-inch screens and `243×91 mm` on 10.25-inch screens. Video remains `1920×720` on both.
 
 CarPlay is centered by default. If the physical screen clips the right edge, choose **CarPlay right margin (8 px) with sidebar touch fix** under **Check** or **Install** in the Windows menu, or add `--right-margin` to `--check` or `--install`. The option supports verified WHD projection files on `44.06.44.22` and `44.07.33.32`. Choose the centered layout again to switch back.
 
@@ -79,9 +79,9 @@ Simulated installation using the actual CLI.
 
 ### Root filesystem is writable
 
-An SSH setup tool can leave `ubi0_51` mounted as `rw` during the current boot.
-The installer accepts the expected root mount (`ubi0_51` on `/`) in either `ro` or `rw` mode.
-If it starts as `rw`, the installer uses that mount without remounting it. `/mnt/mmc_ovip` must still start as `ro`.
+An SSH setup tool can leave the root filesystem mounted as `rw` during the current boot.
+The installer accepts NAND/UBIFS (`ubi0_51` or `/dev/ubi0_51`) and eMMC/ext4 (`/dev/mmcblk1p6`) in either `ro` or `rw` mode.
+It preserves the initial root mount mode. `/mnt/mmc_ovip` must still start as `ro`.
 
 If `--check` still reports **Unexpected system mount source or access mode** or another mount error, run the following in the NAC terminal. Include both lines, your firmware version and your connection method in the report.
 

@@ -97,18 +97,22 @@ class WindowsSshTests(unittest.TestCase):
         self.open_client(self.scan_line(self.key))
         targets = main.projection.load_targets("44.07.33.32")
         result = subprocess.CompletedProcess([], 0, b"boot-after\nenabled\nactive\nactive\nactive\n", b"")
-        with patch.object(main.subprocess, "run", return_value=result) as run, patch.object(main, "progress"):
-            self.assertTrue(
-                main.wait_for_reboot(self.client, "boot-before", targets=targets, firmware="44.07.33.32")
-            )
-        command = run.call_args.args[0][-1]
-        self.assertIn("systemctl is-active --quiet nac-aa-auto-open.service", command)
-        self.assertIn("/proc/mounts", command)
-        self.assertIn("sha256sum -c -", command)
-        self.assertEqual(
-            run.call_args.kwargs["input"].decode().splitlines(),
-            [f"{item.after}  /{item.path}" for item in targets],
-        )
+        for root_was_writable, access in ((False, "ro"), (True, "any")):
+            with self.subTest(root_was_writable=root_was_writable):
+                with patch.object(main.subprocess, "run", return_value=result) as run, patch.object(main, "progress"):
+                    self.assertTrue(main.wait_for_reboot(
+                        self.client, "boot-before", targets=targets, firmware="44.07.33.32",
+                        root_was_writable=root_was_writable,
+                    ))
+                command = run.call_args.args[0][-1]
+                self.assertIn("systemctl is-active --quiet nac-aa-auto-open.service", command)
+                self.assertIn(f"detect_root_mount {access} >/dev/null", command)
+                self.assertIn("verify_mount /dev/mmcblk1p2 /mnt/mmc_ovip ro", command)
+                self.assertIn("sha256sum -c -", command)
+                self.assertEqual(
+                    run.call_args.kwargs["input"].decode().splitlines(),
+                    [f"{item.after}  /{item.path}" for item in targets],
+                )
 
 
 if __name__ == "__main__":
