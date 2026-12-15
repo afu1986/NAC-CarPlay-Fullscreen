@@ -2,7 +2,7 @@
 # foreground request still controls the actual screen transition.
 function publishGate(    second, allowed) {
     second = int(maxTick / 10000)
-    allowed = gearClear && !reverse && !menu && !carplay && !activeCameras &&
+    allowed = gearClear && (maxTick - lastGearSample <= 350000) && !reverse && !menu && !carplay && !activeCameras &&
               !cameraExitUntil && prearmUntil <= maxTick && nativeMain && !overlays
     if (second != lastGateSecond || allowed != lastGateAllowed) {
         printf "AA_GATE %d %s\n", second, allowed ? "yes" : "no"
@@ -20,20 +20,40 @@ function publishGate(    second, allowed) {
     }
 }
 
+# On 44, normal boot can log focus transitions without the later GS rows.
+/UIAP Zone .*ZoneManager::focusPriv\(.* , (TRUE|FALSE) , [^,]+ \)/ {
+    detail = $0
+    sub(/^.*ZoneManager::focusPriv\(.* , /, "", detail)
+    sub(/ \).*$/, "", detail)
+    gained = $0 ~ / , TRUE , [^,]+ \)/
+    if (detail !~ /^[A-Za-z][A-Za-z0-9_]*(\.qml)?$/ ||
+        $4 + 0 < lastMainTick) next
+    if (gained || detail == lastMain) {
+        lastMainTick = $4 + 0
+        lastMain = gained ? detail : ""
+        nativeMain = lastMain ~ /^(AUDIO|MEDIA|RADIO|NAVIGATION|PHONE|SETTINGS)_[0-9]/
+        publishGate()
+    }
+}
+
 # Only use the HMI process' own zone snapshots. Higher-priority surfaces can
 # be visible while the main zone continues to contain a native app.
-/UIAP Zone .* GS: / {
+/ (UIAP|WFAP|PHAP) Zone .* GS: / {
     split(substr($0, index($0, " GS: ") + 5), item, /[[:space:]]+/)
     zone = item[4]
     name = item[7]
     shown = item[8]
+    cover = item[10]
     if (name == "" || shown !~ /^(TRUE|FALSE)$/ ||
-        !fresh("aa-zone:" zone ":" name, $4 + 0, shown)) next
-    if (zone == 0) {
-        if (shown == "TRUE") {
+        !fresh("aa-zone:" zone ":" name, $4 + 0, shown ":" cover)) next
+    if (zone == 0 && $4 + 0 >= lastMainTick) {
+        # DCI records describe visible surfaces covered by another zone-0 screen.
+        if (shown == "TRUE" && cover == "--") {
+            lastMainTick = $4 + 0
             lastMain = name
-            nativeMain = name ~ /^(AUDIO|MEDIA|RADIO|NAVIGATION|PHONE|SETTINGS)_[0-9]/
+            nativeMain = name ~ /^(AUDIO|MEDIA|RADIO|NAVIGATION|PHONE|SETTINGS)_[0-9]/ || name == "INTERNET_0006Skin"
         } else if (lastMain == name) {
+            lastMainTick = $4 + 0
             lastMain = ""
             nativeMain = 0
         }

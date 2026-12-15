@@ -20,8 +20,18 @@
   {
     "path": "etc/systemd/system/nac-aa-auto-open.service",
     "permissions": "644",
-    "after": "069395e3465482584f79084bf80f19b87b9b92541876e83860ea081971a86195",
+    "after": "371d5b4641209bfd598e04409a5b354367070bdbfdc7107f36579a141aa38474",
     "helper": "nac-aa-auto-open.service",
+    "before": [
+      "absent",
+      "069395e3465482584f79084bf80f19b87b9b92541876e83860ea081971a86195"
+    ]
+  },
+  {
+    "path": "etc/systemd/system/nac-aa-usb@.service",
+    "permissions": "644",
+    "after": "7af713d02eecc5224d9a93b1671c282f4be4146d9cbaa755ee20e15990ec5403",
+    "helper": "nac-aa-usb@.service",
     "before": [
       "absent"
     ]
@@ -41,6 +51,15 @@
     "permissions": "644",
     "after": "877f084e04a17a069d5da4e830b2845e5930ad6a34ef4d3dac8e8661c4240b20",
     "helper": "30-nac-sidebar-events.conf",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "etc/udev/rules.d/91-nac-aa-usb.rules",
+    "permissions": "644",
+    "after": "64f2b10b25675b1e6f18653876c4535a0db904985df5768411f148af815ed9af",
+    "helper": "91-nac-aa-usb.rules",
     "before": [
       "absent"
     ]
@@ -860,14 +879,15 @@
   {
     "path": "opt/nac-carplay-fullscreen/sidebar-state.awk",
     "permissions": "644",
-    "after": "5a8e994fca43edd78e63a9d6e438db5fb05c294f646f76fca77176beb9554d26",
+    "after": "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df",
     "helper": "44.07.33.32/sidebar-state.awk",
     "before": [
       "18ccbb0755860c7b6582a9243192f3b4d503c7a28976e9b37da137a51bfd0855",
       "2cf11d6ee070ec16ab39828af0439c11e94d480839e5b3cd70f131206bf9f440",
       "9ae6b8c4fc3541751d859b163eb4de307f8a7ce1605b9780732a2976888ee6d0",
       "absent",
-      "b5a532c43142494dae179e72d237b53e95bbed701c4a74f67a5f6efac72fc672"
+      "b5a532c43142494dae179e72d237b53e95bbed701c4a74f67a5f6efac72fc672",
+      "5a8e994fca43edd78e63a9d6e438db5fb05c294f646f76fca77176beb9554d26"
     ]
   },
   {
@@ -921,8 +941,18 @@
   {
     "path": "usr/bin/nac-aa-auto-open",
     "permissions": "755",
-    "after": "b8aab9966059e01145ba09d672a21e9697f5c1eee71941f4f32327546c7baef3",
+    "after": "02cd4946a61928d8817cbfc521128a01136f87d172e8f4da0a3b8c7ef4748752",
     "helper": "nac-aa-auto-open",
+    "before": [
+      "absent",
+      "b8aab9966059e01145ba09d672a21e9697f5c1eee71941f4f32327546c7baef3"
+    ]
+  },
+  {
+    "path": "usr/bin/nac-aa-usb-event",
+    "permissions": "755",
+    "after": "352ac2b46b59410a2784ca1a5a6bf582561cb32c40803eec7cd197adfd333e0c",
+    "helper": "nac-aa-usb-event",
     "before": [
       "absent"
     ]
@@ -1056,10 +1086,11 @@
   {
     "path": "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0",
     "permissions": "preserve",
-    "after": "c2603a6371bdd2f2f54bbea8271cab64c88d6d85cfe9560ec100e16f3168b041",
+    "after": "c72db9ef3d1ea5555bfd8f99958fb00466ff93169b284a29af2f57ad1f3052c1",
     "encoding": "hex",
     "before": [
-      "d413022b0a324ac14c890c90892cc3ba246786a1d2e7e36a366f03d4d7c18377"
+      "d413022b0a324ac14c890c90892cc3ba246786a1d2e7e36a366f03d4d7c18377",
+      "c2603a6371bdd2f2f54bbea8271cab64c88d6d85cfe9560ec100e16f3168b041"
     ],
     "patches": {
       "d413022b0a324ac14c890c90892cc3ba246786a1d2e7e36a366f03d4d7c18377": [
@@ -1069,9 +1100,31 @@
           "78"
         ],
         [
+          612528,
+          612530,
+          "128e"
+        ],
+        [
+          615752,
+          615753,
+          "f3"
+        ]
+      ],
+      "c2603a6371bdd2f2f54bbea8271cab64c88d6d85cfe9560ec100e16f3168b041": [
+        [
           386312,
           386316,
-          "23b100e3"
+          "02b0a0e1"
+        ],
+        [
+          612528,
+          612530,
+          "128e"
+        ],
+        [
+          615752,
+          615753,
+          "f3"
         ]
       ]
     }

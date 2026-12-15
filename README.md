@@ -4,7 +4,8 @@ English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 
 **Apple CarPlay and Android Auto fullscreen** for NAC Wave 4 with a **WHD 1920×720** panel.
 The combined update targets firmware **`42.03.31.32` and `44.07.33.32`** and includes wired Android Auto auto-entry.
-Other `44.x.x.x` versions use the legacy CarPlay-only profile when their file hashes and mounts match.
+Other `44.x.x.x` versions use the CarPlay-only profile when their file hashes and mounts match.
+CarPlay uses the factory panel type to advertise `288×109 mm` on 12.3-inch screens and `243×91 mm` on 10.25-inch screens. Video remains `1920×720` on both.
 
 Independent project. Check the head unit, firmware and panel before installing.
 
@@ -89,7 +90,7 @@ awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
 
 ## Known limits
 
-- Wired Android Auto auto-entry requires a confirmed safe foreground and gear state. Use the factory icon if it does not open.
+- Wired Android Auto auto-entry checks the USB session when a phone is plugged in and waits up to 15 seconds. It requires a confirmed safe foreground and gear state. Use the factory icon if it does not open.
 - The combined update was tested on a `42.03.31.32` bench unit and on a `44.07.33.32` vehicle.
 - Compatibility checks cover the firmware family, panel mode, file hashes and storage mounts.
   Incompatible files or temporary mounts over targets stop installation.

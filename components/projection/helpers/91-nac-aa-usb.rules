@@ -1,0 +1,2 @@
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", KERNEL=="1-1", ACTION=="add", RUN+="/usr/bin/nac-aa-usb-event add"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", KERNEL=="1-1", ACTION=="remove", RUN+="/usr/bin/nac-aa-usb-event remove"

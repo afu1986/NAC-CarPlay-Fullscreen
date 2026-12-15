@@ -18,6 +18,9 @@ aa_app=ovip-sys-connsrv-androidauto.service
 aa_player=oip-pi-androidauto.service
 manage_aa=0
 if grep -q '^usr/bin/conn_AndroidAutoProjection.out ' profile.tsv; then manage_aa=1; fi
+aa_usb_rule=etc/udev/rules.d/91-nac-aa-usb.rules
+manage_aa_usb=0
+if grep -q "^$aa_usb_rule " profile.tsv; then manage_aa_usb=1; fi
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
 
 event() { printf 'NAC_STATUS %s\n' "$1" >&2; }
@@ -107,7 +110,14 @@ if [ "$manage_aa" -eq 1 ]; then
         event ANDROID_AUTO_SOURCE_MISMATCH
         exit 2
     fi
-    if [ -e "/run/systemd/system/$aa_unit" ] || [ -L "/run/systemd/system/$aa_unit" ]; then
+    if [ "$manage_aa_usb" -eq 1 ] &&
+       { [ ! -x /usr/bin/udevadm ] || [ ! -x /usr/bin/flock ] ||
+         [ ! -d /etc/udev/rules.d ] || [ -L /etc/udev/rules.d ]; }; then
+        event ANDROID_AUTO_SOURCE_MISMATCH
+        exit 2
+    fi
+    if [ -e "/run/systemd/system/$aa_unit" ] || [ -L "/run/systemd/system/$aa_unit" ] ||
+       [ -e /run/nac-aa-usb-experiment ]; then
         event ANDROID_AUTO_EXPERIMENT
         exit 2
     fi
@@ -281,6 +291,9 @@ cleanup() {
         systemctl start oip-pi-dipo.service &&
         systemctl start ovip-sys-conn-carplayapplication.service || status=2
         if [ -f "/$unit_file" ]; then systemctl start "$unit" || status=2; fi
+    fi
+    if [ "$manage_aa_usb" -eq 1 ] && [ "$committed" -eq 1 ]; then
+        /usr/bin/udevadm control --reload-rules || status=2
     fi
     for service in $stopped_aa; do
         # The automatic requester loads with the matching HMI on the next boot.

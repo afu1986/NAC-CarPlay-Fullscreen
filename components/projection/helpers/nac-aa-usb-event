@@ -1,0 +1,151 @@
+#!/bin/sh
+# Android Auto foreground requests driven by events for the NAC USB port.
+set -eu
+root=${NAC_AA_TEST_ROOT:-}
+lab=$root/run/nac-aa-usb
+usb=$root/sys/bus/usb/devices/1-1
+gate=$root/run/nac-aa-foreground-safe
+export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+aap=com.contiautomotive.AAPService
+hmi=com.ovip.interHMI.Communication.AAutoHMI
+
+now() {
+    read -r uptime rest < "$root/proc/uptime"
+    printf '%s\n' "${uptime%%.*}"
+}
+
+read_state() {
+    read -r generation started present changed sequence < "$lab/port"
+}
+
+write_state() {
+    printf '%s %s %s %s %s\n' "$generation" "$started" "$present" "$changed" "$sequence" > "$lab/port.$$"
+    mv -f "$lab/port.$$" "$lab/port"
+}
+
+# udev delivers events for this one sysfs device. Keep the generation through a
+# brief disconnect so a USB-to-AOA mode switch does not open the screen twice.
+event() {
+    action=$1
+    incoming=$2
+    case "$incoming" in ''|*[!0-9]*) return 2 ;; esac
+    [ -f "$lab/enabled" ] || return 0
+    (
+        flock -w 2 9 || exit 1
+        [ -f "$lab/enabled" ] || exit 0
+        record_event "$action" "$incoming"
+    ) 9>"$lab/lock"
+}
+
+record_event() {
+    action=$1
+    incoming=$2
+    stamp=$(now)
+    if [ -f "$lab/port" ]; then
+        read_state
+        [ "$incoming" -gt "$sequence" ] || return 0
+    else
+        generation=0 started=0 present=no changed=0
+    fi
+    if [ "$action" = remove ]; then
+        if [ "$present" = yes ]; then changed=$stamp; fi
+        present=no
+    else
+        if [ "$generation" = 0 ] || { [ "$present" = no ] && [ "$((stamp - changed))" -ge 3 ]; }; then
+            generation=$incoming
+            started=$stamp
+        fi
+        present=yes
+        changed=$stamp
+    fi
+    sequence=$incoming
+    write_state
+    printf 'USB %s sequence %s generation %s\n' "$action" "$incoming" "$generation"
+    if [ "$present" = yes ]; then
+        systemctl --no-block start "nac-aa-usb@$generation.service"
+    fi
+}
+
+safe_foreground() {
+    [ -r "$gate" ] && read -r stamped allowed < "$gate" || return 1
+    case "$stamped" in ''|*[!0-9]*) return 1 ;; esac
+    current=$(now)
+    [ "$allowed" = yes ] && [ "$stamped" -le "$current" ] && [ "$((current - stamped))" -le 2 ]
+}
+
+eligible_usb() {
+    [ -r "$usb/idVendor" ] && read -r vendor < "$usb/idVendor" || return 1
+    [ -r "$usb/idProduct" ] && read -r product < "$usb/idProduct" || return 1
+    case "$vendor:$product" in 18d1:4ee1|18d1:2d00|18d1:2d01) ;; *) return 1 ;; esac
+    result=$(dbus-send --system --print-reply --reply-timeout=500 --dest="$aap" \
+        /com/contiautomotive/AAPService "$aap.CEDevice.getConnectionState" string:"" 2>/dev/null) || return 1
+    case "$(printf '%s\n' "$result" | awk '$1 == "int32" { printf "%s ", $2 }')" in
+        '0 1 2 ') return 0 ;;
+        '0 0 4 ') [ "$product" = 4ee1 ] ;;
+        *) return 1 ;;
+    esac
+}
+
+attached() {
+    [ -f "$lab/enabled" ] && [ -r "$lab/port" ] && read_state &&
+        [ "$generation" = "$requested" ] && [ "$present" = yes ] &&
+        [ -r "$usb/devnum" ] && read -r device_number < "$usb/devnum" && [ -n "$device_number" ]
+}
+
+request() {
+    requested=$1
+    case "$requested" in ''|*[!0-9]*) return 2 ;; esac
+    marker=$lab/sent-$requested
+    last_device= ready=0
+    while [ -f "$lab/enabled" ] && [ -r "$lab/port" ] && read_state; do
+        [ "$generation" = "$requested" ] && [ ! -d "$marker" ] || return 0
+        if [ "$(($(now) - started))" -ge 15 ]; then
+            printf 'USB generation %s timed out without an approved foreground request.\n' "$requested"
+            return 0
+        fi
+        if attached && safe_foreground && eligible_usb; then
+            if [ "$device_number" != "$last_device" ]; then ready=0; fi
+            last_device=$device_number
+            ready=$((ready + 1))
+            if [ "$ready" -ge 2 ] && attached && [ "$device_number" = "$last_device" ] &&
+                safe_foreground; then
+                # Claim before sending, even when D-Bus subsequently rejects it.
+                mkdir "$marker" 2>/dev/null || return 0
+                if attached && [ "$device_number" = "$last_device" ] && safe_foreground; then
+                    dbus-send --system --type=method_call --dest="$hmi" \
+                        /com/ovip/interHMI/Communication/AAutoHMI "$hmi.sltShowAAutoMainScreen"
+                    printf '%s\n' 'Android Auto foreground requested for this USB insertion.'
+                fi
+                return 0
+            fi
+        else
+            last_device= ready=0
+        fi
+        sleep 1
+    done
+}
+
+arm() {
+    mkdir -p -m 700 "$lab"
+    : > "$lab/enabled"
+    # The udev add event may precede this unit during boot with a phone attached.
+    if [ ! -e "$lab/port" ] && [ -r "$usb/idVendor" ] &&
+        read -r sequence < "$root/sys/kernel/uevent_seqnum"; then
+        event add "$sequence"
+    fi
+}
+
+disarm() {
+    rm -f "$lab/enabled"
+    if [ -r "$lab/port" ] && read_state; then
+        systemctl --no-block stop "nac-aa-usb@$generation.service"
+    fi
+}
+
+case "$1" in
+    arm) arm ;;
+    disarm) disarm ;;
+    add|remove) event "$1" "${2:-${SEQNUM:-}}" ;;
+    request) request "${2:-}" ;;
+    *) exit 2 ;;
+esac

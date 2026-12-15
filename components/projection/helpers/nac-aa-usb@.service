@@ -1,0 +1,10 @@
+[Unit]
+Description=NAC Android Auto foreground for USB session %i
+After=nac-aa-auto-open.service nac-carplay-sidebar-picking.service ovip-sys-connsrv-androidauto.service oip-pi-androidauto.service
+ConditionPathExists=/run/nac-aa-usb/enabled
+
+[Service]
+Type=oneshot
+Environment=DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+ExecStart=/usr/bin/nac-aa-usb-event request %i
+TimeoutStartSec=20

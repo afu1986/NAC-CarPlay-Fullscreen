@@ -4,4 +4,6 @@
 *.conf text eol=lf
 *.cf text eol=lf
 *.txt text eol=lf
+*.rules text eol=lf
 components/projection/helpers/nac-aa-auto-open text eol=lf
+components/projection/helpers/nac-aa-usb-event text eol=lf

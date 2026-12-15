@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.3
+
+- CarPlay uses the factory panel type to advertise `288×109 mm` for 12.3-inch screens and `243×91 mm` for 10.25-inch screens. Both retain `1920×720` video.
+- The full projection and compatible CarPlay-only profiles can upgrade from the previous physical-width override.
+- This preview includes USB event-driven Android Auto auto-entry. The idle USB poller is gone, and each insertion opens a check window of up to 15 seconds.
+
+## 0.3.2
+
+- Wired Android Auto auto-entry starts from a USB insertion event. The USB status check runs only during the insertion window, for up to 15 seconds.
+- Recognizes the factory Connectivity page and retains the foreground, gear, reversing, camera and overlay checks. Verified on a `42.03.31.32` bench with an Android phone.
+
 ## 0.3.1
 
 - Accepts the expected NAC root filesystem (`ubi0_51` mounted on `/`) in either `ro` or `rw` mode for compatibility checks, installation and restore. An already writable root filesystem keeps its mount mode. `/mnt/mmc_ovip` must still start in `ro`.

@@ -4,7 +4,8 @@
 
 **Apple CarPlay et Android Auto** en plein écran sur NAC Wave 4 avec **écran WHD 1920×720**.
 La mise à jour combinée cible les versions **`42.03.31.32` et `44.07.33.32`** et inclut l’ouverture automatique d’Android Auto par USB.
-Les autres versions `44.x.x.x` reprennent le profil CarPlay seul si les empreintes et les montages correspondent.
+Les autres versions `44.x.x.x` utilisent le profil CarPlay seul si les empreintes et les montages correspondent.
+CarPlay utilise le type d’écran d’origine pour déclarer `288×109 mm` sur les écrans de 12,3 pouces et `243×91 mm` sur ceux de 10,25 pouces. La vidéo reste en `1920×720` dans les deux cas.
 
 Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’installation.
 
@@ -90,7 +91,7 @@ awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
 
 ## Limites connues
 
-- L’ouverture automatique par USB dépend du rapport engagé et de l’écran actif. Utilisez l’icône d’origine si nécessaire.
+- Le branchement USB déclenche une vérification de la connexion pendant au plus 15 secondes. L’ouverture automatique dépend du rapport engagé et de l’écran actif. Utilisez l’icône d’origine si nécessaire.
 - La mise à jour combinée a été testée sur un banc en `42.03.31.32` et sur un véhicule en `44.07.33.32`.
 - L’outil vérifie la famille du micrologiciel, l’écran, les empreintes et les montages.
   Un fichier incompatible ou masqué par un montage bloque l’installation.

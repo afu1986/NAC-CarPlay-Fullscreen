@@ -38,7 +38,7 @@ function publishGate(    second, allowed) {
 
 # Only use the HMI process' own zone snapshots. Higher-priority surfaces can
 # be visible while the main zone continues to contain a native app.
-/UIAP Zone .* GS: / {
+/ (UIAP|WFAP|PHAP) Zone .* GS: / {
     split(substr($0, index($0, " GS: ") + 5), item, /[[:space:]]+/)
     zone = item[4]
     name = item[7]
@@ -51,7 +51,7 @@ function publishGate(    second, allowed) {
         if (shown == "TRUE" && cover == "--") {
             lastMainTick = $4 + 0
             lastMain = name
-            nativeMain = name ~ /^(AUDIO|MEDIA|RADIO|NAVIGATION|PHONE|SETTINGS)_[0-9]/
+            nativeMain = name ~ /^(AUDIO|MEDIA|RADIO|NAVIGATION|PHONE|SETTINGS)_[0-9]/ || name == "INTERNET_0006Skin"
         } else if (lastMain == name) {
             lastMainTick = $4 + 0
             lastMain = ""

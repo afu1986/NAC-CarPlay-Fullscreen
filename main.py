@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.1"
+VERSION = "0.3.3"
 TITLE = "NAC Carplay AndroidAuto fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -503,11 +503,13 @@ def main(argv=None, *, banner=True):
         return 0
     DETAILS = args.details
     legacy_targets = load_targets()
+    carplay_al = next(item for item in projection.load_targets(FIRMWARE) if item.path == projection.CARPLAY_AL)
+    carplay_targets = [carplay_al if item.path == projection.CARPLAY_AL else item for item in legacy_targets]
     if args.validate_payload:
         for firmware in projection.FIRMWARES:
             targets = projection.load_targets(firmware)
             progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
-        targets = legacy_targets
+        targets = carplay_targets
         progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
         if args.stock_root is not None:
             def read_stock(path):
@@ -538,11 +540,14 @@ def main(argv=None, *, banner=True):
             connection.open()
             firmware = check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
             full_projection = firmware in projection.FIRMWARES
-            if backup_dir and firmware.startswith("44.") and (
-                (backup_dir / "profile.tsv").read_bytes() == profile_manifest(legacy_targets)
-            ):
-                full_projection = False
-            targets = projection.load_targets(firmware) if full_projection else legacy_targets
+            targets = projection.load_targets(firmware) if full_projection else carplay_targets
+            if backup_dir and firmware.startswith("44."):
+                recorded = (backup_dir / "profile.tsv").read_bytes()
+                for candidate in (legacy_targets, carplay_targets):
+                    if recorded == profile_manifest(candidate):
+                        targets = candidate
+                        full_projection = False
+                        break
             payload, manifest = build_payload(
                 targets, lambda path: connection.run(f"cat {shlex.quote('/' + path)}"),
                 full_projection=full_projection,

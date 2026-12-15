@@ -11,6 +11,7 @@ from components.carplay_fullscreen.profile import ProfileError, sha
 DIRECTORY = Path(__file__).resolve().parent
 FIRMWARES = ("42.03.31.32", "44.07.33.32")
 AUTO_SERVICE = "nac-aa-auto-open.service"
+CARPLAY_AL = "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0"
 HASH = re.compile(r"[a-f0-9]{64}")
 
 
@@ -82,7 +83,7 @@ def load_targets(firmware):
         allowed = tuple(row["before"])
         relative = PurePosixPath(path)
         if (
-            not re.fullmatch(r"[a-zA-Z0-9_./-]+", path) or relative.is_absolute()
+            not re.fullmatch(r"[a-zA-Z0-9_./@-]+", path) or relative.is_absolute()
             or relative.as_posix() != path or len(relative.parts) < 2 or ".." in relative.parts
             or relative.parts[0] not in {"usr", "etc", "opt", "media"}
             or not HASH.fullmatch(after) or mode not in {"preserve", "644", "755"}
@@ -112,7 +113,7 @@ def load_targets(firmware):
             if "stock_edits" in row:
                 stock_edits = decode_edits(row["stock_edits"], encoding)
         targets.append(Target(path, mode, allowed, after, helper, variants, stock_edits))
-    if len(targets) != 37 or len({target.path for target in targets}) != 37:
+    if len(targets) != 40 or len({target.path for target in targets}) != 40:
         raise ValueError("Invalid projection target set")
     if sum(target.stock_edits is not None for target in targets) != 2:
         raise ValueError("Invalid shared system information targets")
