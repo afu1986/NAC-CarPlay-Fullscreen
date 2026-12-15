@@ -4,16 +4,16 @@ The installer targets PSA NAC Wave 4 head units with a WHD 1920×720 panel. Matc
 
 | Configuration | Compatible profile | Vehicle evidence |
 | --- | --- | --- |
-| NAC Wave 4, `42.03.31.32`, WHD 1920×720 | Combined CarPlay and Android Auto profile. | Fullscreen and wired Android Auto auto-entry tested on a bench unit. |
-| NAC Wave 4, `44.07.33.32`, WHD 1920×720 | Combined CarPlay and Android Auto profile. | Fullscreen and wired Android Auto auto-entry tested on one vehicle. |
-| Other NAC Wave 4 firmware, WHD 1920×720 | Combined or CarPlay-only profile based on matching file hashes. The storage layout must also pass. | No vehicle result established for this group. |
+| NAC Wave 4, `42.03.31.32`, WHD 1920×720 | CarPlay / Android Auto Fullscreen profile. | Fullscreen and wired Android Auto auto-entry tested on a bench unit. |
+| NAC Wave 4, `44.07.33.32`, WHD 1920×720 | CarPlay / Android Auto Fullscreen profile. | Fullscreen and wired Android Auto auto-entry tested on one vehicle. |
+| Other NAC Wave 4 firmware, WHD 1920×720 | CarPlay / Android Auto Fullscreen or CarPlay-only profile based on matching file hashes. The storage layout must also pass. | No vehicle result established for this group. |
 | Non-WHD panels, other NAC generations, RCC and IVI | Outside this installer’s scope. | No support claim. |
 
 Vehicle model and year are omitted because the published evidence establishes the head unit and panel. [Submit a compatibility report](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/new?template=compatibility-report.md).
 
 ## What has been observed
 
-- The changes expand the CarPlay video declaration from **1200×720** to **1920×720**. The combined profile checks 40 targets, including the screen-area configuration. USB insertion triggers wired Android Auto auto-entry, which waits for a confirmed safe foreground and gear state.
+- The changes expand the CarPlay video declaration from **1200×720** to **1920×720**. The CarPlay / Android Auto Fullscreen profile checks 40 targets, including the screen-area configuration. USB insertion triggers wired Android Auto auto-entry, which waits for a confirmed safe foreground and gear state.
 - The vehicle report covers fullscreen after power cycling and reversing image proportions. Factory sidebars may disappear when opening the factory menu or shifting directly from CarPlay into reverse. A DS icon may linger after a cold start. A captured composite and the physical right edge can differ. Edge touch targets still need full validation.
 - Native Windows has been exercised with simulated deployment and OpenSSH transport tests. The Windows-to-vehicle installation and restore path is pending validation. The terminal images in the READMEs show a simulation.
 

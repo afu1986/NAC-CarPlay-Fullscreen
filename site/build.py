@@ -13,7 +13,6 @@ BASE = "https://afu1986.github.io/NAC-Carplay-AndroidAuto-fullscreen/"
 REPO = "https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen"
 ROUTES = {"en": ("", "English"), "fr": ("fr/", "Français"), "zh-TW": ("zh-tw/", "繁體中文")}
 SOCIAL = "assets/nac-carplay-fullscreen-social.png"
-NAME = "NAC Carplay AndroidAuto fullscreen"
 UPSTREAM = "https://github.com/ludwig-v/open-my-nac"
 LICENSE_URL = f"{REPO}/blob/main/LICENSE"
 
@@ -33,6 +32,7 @@ def page(locale, data, verification, version):
     local = "../" if route else "./"
     url = BASE + route
     title = escape(data["title"])
+    name = escape(data["name"])
     description = escape(data["description"], quote=True)
     alternate_links = "\n".join(
         f'<link rel="alternate" hreflang="{language}" href="{BASE}{path}">'
@@ -45,10 +45,10 @@ def page(locale, data, verification, version):
     structured = {
         "@context": "https://schema.org",
         "@graph": [
-            {"@type": "SoftwareSourceCode", "@id": BASE + "#project", "name": NAME, "codeRepository": REPO,
+            {"@type": "SoftwareSourceCode", "@id": BASE + "#project", "name": data["name"], "codeRepository": REPO,
              "programmingLanguage": "Python", "softwareVersion": version, "description": data["intro"],
              "license": LICENSE_URL},
-            {"@type": "WebSite", "@id": BASE + "#website", "url": BASE, "name": NAME, "inLanguage": list(ROUTES)},
+            {"@type": "WebSite", "@id": BASE + "#website", "url": BASE, "name": data["name"], "inLanguage": list(ROUTES)},
             {"@type": "WebPage", "@id": url + "#page", "url": url, "name": data["title"],
              "description": data["description"], "inLanguage": locale, "isPartOf": {"@id": BASE + "#website"},
              "about": {"@id": BASE + "#project"}},
@@ -88,7 +88,7 @@ def page(locale, data, verification, version):
 <link rel="alternate" hreflang="x-default" href="{BASE}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{url}">
-<meta property="og:site_name" content="{NAME}">
+<meta property="og:site_name" content="{name}">
 <meta property="og:locale" content="{ {'en':'en_US','fr':'fr_FR','zh-TW':'zh_TW'}[locale] }">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
@@ -109,7 +109,7 @@ def page(locale, data, verification, version):
 <body>
 <a class="skip" href="#main">{escape(data['skip'])}</a>
 <header><div class="wrap header">
-<a href="{local}">{NAME}</a>
+<a href="{local}">{name}</a>
 <nav aria-label="{language_label}">{' '.join(language_links)}</nav>
 </div></header>
 <main id="main" class="wrap">
@@ -185,11 +185,12 @@ def build(destination, verification=""):
         (folder / "index.html").write_text(page(locale, locales[locale], verification, version), encoding="utf-8")
         SubElement(SubElement(sitemap, "url"), "loc").text = BASE + route
     ElementTree(sitemap).write(destination / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    name = escape(locales["en"]["name"])
     (destination / "404.html").write_text(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found | {NAME}</title><meta name="robots" content="noindex">
+<title>Page not found | {name}</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="{BASE}assets/site.css"></head>
-<body><main class="wrap hero"><h1>Page not found</h1><p><a href="{BASE}">NAC Carplay AndroidAuto fullscreen</a></p>
+<body><main class="wrap hero"><h1>Page not found</h1><p><a href="{BASE}">{name}</a></p>
 <nav><a href="{BASE}fr/" lang="fr">Français</a><a href="{BASE}zh-tw/" lang="zh-TW">繁體中文</a></nav>
 </main></body></html>
 """, encoding="utf-8")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6
+
+- Uses consistent English, French and Traditional Chinese names across the Windows installer, documentation and project website.
+
 ## 0.3.5
 
 - Adds an optional CarPlay layout with an 8 px right margin and a sidebar touch fix for head units that match the verified `44.07.33.32` projection recipe. The Windows menu and `--right-margin` expose the same option.

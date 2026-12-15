@@ -1,9 +1,9 @@
-# NAC Carplay AndroidAuto fullscreen
+# CarPlay / Android Auto en plein écran
 
 [English](README.md) · Français · [繁體中文](README.zh-TW.md)
 
-**Apple CarPlay et Android Auto** en plein écran sur NAC Wave 4 avec **écran WHD 1920×720**.
-L’installateur identifie le NAC Wave 4 et sélectionne le profil compatible à partir des empreintes de fichiers. Le profil combiné inclut l’ouverture automatique d’Android Auto par USB et a été testé sur les versions **`42.03.31.32` et `44.07.33.32`**. Le profil CarPlay seul est proposé lorsque seuls les fichiers CarPlay correspondent.
+**CarPlay / Android Auto en plein écran** sur NAC Wave 4 avec **écran WHD 1920×720**.
+L’installateur identifie le NAC Wave 4 et sélectionne le profil compatible à partir des empreintes de fichiers. Le profil CarPlay / Android Auto en plein écran inclut l’ouverture automatique d’Android Auto par USB et a été testé sur les versions **`42.03.31.32` et `44.07.33.32`**. Le profil CarPlay seul est proposé lorsque seuls les fichiers CarPlay correspondent.
 CarPlay utilise le type d’écran d’origine pour déclarer `288×109 mm` sur les écrans de 12,3 pouces et `243×91 mm` sur ceux de 10,25 pouces. La vidéo reste en `1920×720` dans les deux cas.
 
 CarPlay est centré par défaut. Si le bord droit est rogné sur l’écran, choisissez **Marge droite CarPlay de 8 px et correction du tactile des barres latérales** dans **Vérifier** ou **Installer** dans le menu Windows, ou ajoutez `--right-margin` à `--check` ou `--install`. Cette option utilise les fichiers de projection validés sur un véhicule en `44.07.33.32`. Pour revenir à la disposition initiale, choisissez de nouveau CarPlay centré.
@@ -93,10 +93,10 @@ awk '$2 == "/" || $2 == "/mnt/mmc_ovip"' /proc/mounts
 ## Limites connues
 
 - Le branchement USB déclenche une vérification de la connexion pendant au plus 15 secondes. L’ouverture automatique dépend du rapport engagé et de l’écran actif. Utilisez l’icône d’origine si nécessaire.
-- La mise à jour combinée a été testée sur un banc en `42.03.31.32` et sur un véhicule en `44.07.33.32`.
+- Le profil CarPlay / Android Auto en plein écran a été testé sur un banc en `42.03.31.32` et sur un véhicule en `44.07.33.32`.
 - L’outil vérifie la famille du micrologiciel, l’écran, les empreintes et les montages.
   Un fichier incompatible ou masqué par un montage bloque l’installation.
-- Le profil combiné vérifie 37 cibles. Pour la version `44.07.33.32`, le fichier `ScreenAreas.ini` doit correspondre à l’original.
+- Le profil CarPlay / Android Auto en plein écran vérifie 40 cibles. Pour la version `44.07.33.32`, le fichier `ScreenAreas.ini` doit correspondre à l’original.
 - Sur un véhicule, le plein écran a persisté après une coupure d’alimentation et l’image de recul a gardé ses proportions.
   Les barres d’origine peuvent disparaître à l’ouverture du menu d’origine ou en passant directement de CarPlay à la marche arrière.
 - L’icône DS peut rester affichée après un démarrage à froid. Le bord droit de l’écran peut être légèrement rogné,
@@ -121,6 +121,6 @@ Projet maintenu par Justin Tsai (`afu1986`).
 
 ## Préparation et licence
 
-[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) couvre l’étape préalable de préparation de l’accès SSH au NAC. NAC Carplay AndroidAuto fullscreen utilise un accès SSH `root` déjà autorisé pour appliquer les modifications de projection et restaurer les fichiers.
+[ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac) couvre l’étape préalable de préparation de l’accès SSH au NAC. CarPlay / Android Auto en plein écran utilise un accès SSH `root` déjà autorisé pour appliquer les modifications de projection et restaurer les fichiers.
 
 **Licence** · [GPL-2.0-only](LICENSE). Les ressources tierces et le micrologiciel d’origine restent soumis à leurs conditions respectives.

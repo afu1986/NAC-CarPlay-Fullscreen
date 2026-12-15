@@ -5,6 +5,7 @@ MESSAGES = {language: {} for language in LANGUAGES}
 
 # English | Français | 繁體中文
 for row in """
+CarPlay / Android Auto Fullscreen|CarPlay / Android Auto en plein écran|CarPlay / Android Auto 滿版
 Detected a 1920×720 WHD panel.|Écran WHD 1920×720 détecté.|已辨識 1920×720 WHD 面板。
 Verified read-only storage mounts.|Montages en lecture seule vérifiés.|已核對唯讀掛載。
 System storage is already writable. The tool will leave its mount mode unchanged.|Le stockage système est déjà accessible en écriture. L’outil conservera son mode de montage.|系統分割區已可寫入。工具會保留目前的掛載模式。
@@ -53,7 +54,7 @@ The network adapter identity differs from the backup.|L’identité de l’inter
 Waiting for the NAC and its services ({seconds} s).|En attente du NAC et de ses services ({seconds} s).|正在等待車機及服務啟動（{seconds} 秒）。
 Invalid arguments. Run with --help for usage.|Arguments invalides. Consultez --help.|參數無效。請執行 --help 查看用法。
 Usage:|Utilisation :|用法
-Fullscreen phone projection for NAC Wave 4 WHD.|Projection du téléphone en plein écran pour NAC Wave 4 WHD.|適用於 NAC Wave 4 WHD 的手機投影滿版工具。
+Fullscreen phone projection for NAC Wave 4 WHD.|Projection du téléphone en plein écran pour NAC Wave 4 WHD.|適用於 NAC Wave 4 WHD 的 CarPlay / Android Auto 滿版工具。
 Show this help.|Afficher cette aide.|顯示使用說明。
 Show the tool version.|Afficher la version de l’outil.|顯示工具版本。
 Select the tool language.|Choisir la langue de l’outil.|選擇工具語言。

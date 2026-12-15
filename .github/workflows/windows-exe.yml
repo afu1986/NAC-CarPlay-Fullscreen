@@ -46,17 +46,20 @@ jobs:
           import tempfile
 
           messages = ["Validated recipe", "Structure de la recette", "已核對"]
+          titles = ["CarPlay / Android Auto Fullscreen", "CarPlay / Android Auto en plein écran", "CarPlay / Android Auto 滿版"]
+          locales = ["en", "fr", "zh-TW"]
           with tempfile.TemporaryDirectory(prefix="NAC executable ") as directory:
               exe = pathlib.Path(directory) / "NAC-Carplay-AndroidAuto-fullscreen.exe"
               shutil.copyfile("dist/NAC-Carplay-AndroidAuto-fullscreen.exe", exe)
-              for number, message in enumerate(messages, 1):
+              for number, (message, title, locale) in enumerate(zip(messages, titles, locales), 1):
                   result = subprocess.run([str(exe)], cwd=directory,
                                           input=f"{number}\n4\n\n".encode("utf-8"),
                                           capture_output=True, check=True, timeout=45)
-                  assert message in result.stdout.decode("utf-8"), result.stdout
-              result = subprocess.run([str(exe), "--version"], cwd=directory,
-                                      capture_output=True, check=True, timeout=45)
-              assert b"NAC Carplay AndroidAuto fullscreen" in result.stdout, result.stdout
+                  output = result.stdout.decode("utf-8")
+                  assert message in output and title in output, output
+                  result = subprocess.run([str(exe), "--lang", locale, "--version"], cwd=directory,
+                                          capture_output=True, check=True, timeout=45)
+                  assert title in result.stdout.decode("utf-8"), result.stdout
       - uses: actions/upload-artifact@v4
         with:
           name: NAC-Carplay-AndroidAuto-fullscreen-Windows-x64
@@ -106,6 +109,6 @@ jobs:
             ' "$GITHUB_WORKSPACE/CHANGELOG.md"
           } >> "$RUNNER_TEMP/windows-release-notes.md"
           gh release create "$RELEASE_TAG" --verify-tag --prerelease --latest=false \
-            --title "Windows x64 preview ${RELEASE_TAG%%-windows-preview*}" \
+            --title "CarPlay / Android Auto 滿版 ${RELEASE_TAG%%-windows-preview*} (Windows x64 Preview)" \
             --notes-file "$RUNNER_TEMP/windows-release-notes.md" \
             NAC-Carplay-AndroidAuto-fullscreen.exe NAC-Carplay-AndroidAuto-fullscreen.exe.sha256

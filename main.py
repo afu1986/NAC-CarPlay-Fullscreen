@@ -25,8 +25,8 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.5"
-TITLE = "NAC Carplay AndroidAuto fullscreen"
+VERSION = "0.3.6"
+TITLE = "CarPlay / Android Auto Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
  ____    ____        _____           _
@@ -103,7 +103,7 @@ def neon(text, code):
 
 
 def show_banner():
-    print(neon(f"{TITLE} v{VERSION}", f"1;{LIME}"))
+    print(neon(f"{t(TITLE)} v{VERSION}", f"1;{LIME}"))
     print(neon(BANNER, f"1;{LIME}"))
     print("NAC root with ESP32 > VLud open-my-nac  https://vlud.net/open-my-nac.html")
     print("技術支援夥伴 [93法系技术工作室] [法系男神 Chunchai Chang]")
@@ -491,7 +491,7 @@ def arguments(argv=None):
     parser._positionals.title = t("Positional arguments")
     parser._optionals.title = t("Options")
     parser.add_argument("-h", "--help", action="help", help=t("Show this help."))
-    parser.add_argument("--version", action="version", version=f"{TITLE} {VERSION}",
+    parser.add_argument("--version", action="version", version=f"{t(TITLE)} {VERSION}",
                         help=t("Show the tool version."))
     parser.add_argument("--lang", choices=LANGUAGES, help=t("Select the tool language."))
     parser.add_argument("ip", nargs="?", help=t("Current NAC IPv4 address."))
@@ -525,11 +525,11 @@ def arguments(argv=None):
 def main(argv=None, *, banner=True):
     global DETAILS
     argv = sys.argv[1:] if argv is None else argv
-    if banner and not {"-h", "--help", "--version"}.intersection(argv):
-        show_banner()
     args = arguments(argv)
     if args is None:
         return 0
+    if banner:
+        show_banner()
     DETAILS = args.details
     legacy_targets = load_targets()
     projection_profiles = [(label, projection.load_targets(label, layout="centered"))

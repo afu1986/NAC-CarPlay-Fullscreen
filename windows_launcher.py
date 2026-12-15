@@ -38,6 +38,13 @@ def configure_windows_console():
 def menu_arguments():
     installer.LANG = installer.choose_language()
     translate = installer.t
+    if sys.platform == "win32":
+        import ctypes
+
+        set_title = ctypes.windll.kernel32.SetConsoleTitleW
+        set_title.argtypes = (ctypes.c_wchar_p,)
+        set_title(translate(installer.TITLE))
+    installer.show_banner()
     choices = {
         "1": ("--check", "Check compatibility and installation status."),
         "2": ("--install", "Back up and install the component."),
@@ -99,7 +106,6 @@ def launch(argv=None):
     if argv:
         return installer.run_cli(argv)
 
-    installer.show_banner()
     try:
         args = menu_arguments()
         if args is None:

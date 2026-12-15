@@ -2,7 +2,7 @@
 
 [English](components.md) · Français · [繁體中文](components.zh-TW.md)
 
-L’outil sélectionne le profil combiné CarPlay et Android Auto dans `components/projection/`
+L’outil sélectionne le profil CarPlay / Android Auto en plein écran dans `components/projection/`
 ou le profil CarPlay précédent dans `components/carplay_fullscreen/` selon le micrologiciel du NAC.
 
 | Couche | Responsabilité |

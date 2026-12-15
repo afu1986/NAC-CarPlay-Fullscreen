@@ -2,7 +2,7 @@
 
 [English](components.md) · [Français](components.fr.md) · 繁體中文
 
-工具依 NAC 韌體選擇 `components/projection/` 的 CarPlay 與 Android Auto 合併配置，
+工具依車機檔案選擇 `components/projection/` 的 CarPlay / Android Auto 滿版配置，
 或 `components/carplay_fullscreen/` 的舊版 CarPlay 配置。
 
 | 層級 | 職責 |
