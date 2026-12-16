@@ -9,8 +9,8 @@ import re
 from components.carplay_fullscreen.profile import FIRMWARE, ProfileError, sha
 
 DIRECTORY = Path(__file__).resolve().parent
-FIRMWARES = ("42.03.31.32", "44.06.44.22", "44.07.33.32")
-RIGHT_MARGIN_FIRMWARES = ("44.06.44.22", "44.07.33.32")
+FIRMWARES = ("42.03.31.32", "44.06.44.22", "44.07.05.22", "44.07.33.32")
+RIGHT_MARGIN_FIRMWARES = ("44.06.44.22", "44.07.05.22", "44.07.33.32")
 RIGHT_MARGIN_PATHS = {
     "usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0",
     "opt/nac-carplay-fullscreen/foreground.sh",

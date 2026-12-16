@@ -1,0 +1,1336 @@
+[
+  {
+    "path": "etc/nac-aa.cf",
+    "permissions": "644",
+    "after": "82dd06f7794b6afaf178c6b6f9e00b4029eac9ac751c51709969bcd729702e7b",
+    "helper": "nac-aa.cf",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "etc/systemd/system/multi-user.target.d/45-nac-aa-auto-open.conf",
+    "permissions": "644",
+    "after": "da3b51d283b720a52c2a2897db8ba5aa0e6accc2034fed8ffde4b1d0b558b1b7",
+    "helper": "45-nac-aa-auto-open.conf",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "etc/systemd/system/nac-aa-auto-open.service",
+    "permissions": "644",
+    "after": "371d5b4641209bfd598e04409a5b354367070bdbfdc7107f36579a141aa38474",
+    "helper": "nac-aa-auto-open.service",
+    "before": [
+      "absent",
+      "069395e3465482584f79084bf80f19b87b9b92541876e83860ea081971a86195"
+    ]
+  },
+  {
+    "path": "etc/systemd/system/nac-aa-usb@.service",
+    "permissions": "644",
+    "after": "7af713d02eecc5224d9a93b1671c282f4be4146d9cbaa755ee20e15990ec5403",
+    "helper": "nac-aa-usb@.service",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "etc/systemd/system/nac-carplay-sidebar-picking.service",
+    "permissions": "644",
+    "after": "ca8263d51de5bdc89c3f6f3af109b8eb78966e3e56693b1743235e77b7edf611",
+    "helper": "nac-carplay-sidebar-picking.service",
+    "before": [
+      "35022da84e0fcda5655f5fe0415b14fea82b54033dc1298a5bcb7e4330bc9af1",
+      "absent"
+    ]
+  },
+  {
+    "path": "etc/systemd/system/ovip-sys-conn-carplayapplication.service.d/30-nac-sidebar-events.conf",
+    "permissions": "644",
+    "after": "877f084e04a17a069d5da4e830b2845e5930ad6a34ef4d3dac8e8661c4240b20",
+    "helper": "30-nac-sidebar-events.conf",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "etc/udev/rules.d/91-nac-aa-usb.rules",
+    "permissions": "644",
+    "after": "64f2b10b25675b1e6f18653876c4535a0db904985df5768411f148af815ed9af",
+    "helper": "91-nac-aa-usb.rules",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/AAuto/qml/AAutoHMILib/INTERNET_0033SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "c12b2629b19e9f50df04c3f19612fb86da61cf4d971b282775349d506e0f5584",
+    "encoding": "utf-8",
+    "before": [
+      "5eeabbf143009cebeec61a583678219310b887cc2062509d6ecf5b482f184537"
+    ],
+    "patches": {
+      "5eeabbf143009cebeec61a583678219310b887cc2062509d6ecf5b482f184537": [
+        [
+          909,
+          909,
+          "\n    // Offline research candidate for the exact WHD layout only.\n    readonly property bool nacLabWHD: ScreenInfo.displayCategory === ScreenInfo.WHD\n                                      && ScreenInfo.width === 1920 && ScreenInfo.height === 720\n    x: nacLabWHD ? 0 : (ScreenInfo.displayCategory === ScreenInfo.WHD ? 320 : 0)\n    width: nacLabWHD ? ScreenInfo.width\n                    : (ScreenInfo.displayCategory === ScreenInfo.WHD ? ScreenInfo.width - 640 : ScreenInfo.width)\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/CarPlay/qml/CarPlayHMILib/INTERNET_0008SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "2908352f794eaec00c573d9a274657aa840449347408bac0128218c22ec2947e",
+    "encoding": "utf-8",
+    "before": [
+      "66cfea5d753d960617114fe62f117891ce988bae31fddef3d223f495978fcda7",
+      "b2359491b1b4805dac579377bb739aa8d1c5a2682fc5ec6ee0ab65d3e19650aa"
+    ],
+    "patches": {
+      "66cfea5d753d960617114fe62f117891ce988bae31fddef3d223f495978fcda7": [
+        [
+          1921,
+          1921,
+          "\n    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CARPLAY SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CARPLAY HIDE\")\n    }\n"
+        ]
+      ],
+      "b2359491b1b4805dac579377bb739aa8d1c5a2682fc5ec6ee0ab65d3e19650aa": [
+        [
+          1615,
+          1718,
+          "    backgroundImage : \"\"\n"
+        ],
+        [
+          1999,
+          1999,
+          "\n    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CARPLAY SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CARPLAY HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Swl/qml/SwlHMILib/NacModule-02-fullscreen.txt",
+    "permissions": "644",
+    "after": "8bbda5208d3688e490e6cc240a5e558ea296a7280637fa9fc652ed7edb8be7b9",
+    "helper": "NacModule-02-fullscreen.txt",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Swl/qml/SwlHMILib/UPDATE_0122SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "35f9bedd85f29983b1e5bba14e44b4def2c6f9dadea12de6ce57259d9d34e7cc",
+    "encoding": "utf-8",
+    "before": [
+      "226602003c9e35efbdf01045622607705f498a71928cf5394ac41789fb5d7449",
+      "db2b609407137ba66535ce0fcc23666a947a00f5e20cda4f3a5e064df2bd3563"
+    ],
+    "patches": {
+      "226602003c9e35efbdf01045622607705f498a71928cf5394ac41789fb5d7449": [
+        [
+          2307,
+          2307,
+          "import Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          2518,
+          2518,
+          "\n    property bool showInstalledModules: false\n\n    FolderListModel {\n        id: installedModules\n        folder: Qt.resolvedUrl(\".\")\n        nameFilters: [\"NacModule-01-pse.txt\", \"NacModule-02-fullscreen.txt\",\n                      \"NacModule-03-zh-tw.txt\"]\n        showDirs: false\n        sortField: FolderListModel.Name\n    }\n\n    readonly property var moduleNames: ({\n        \"NacModule-01-pse.txt\": \"PSE 開機畫面\",\n        \"NacModule-02-fullscreen.txt\": \"手機投影滿版\",\n        \"NacModule-03-zh-tw.txt\": \"台灣繁體中文\"\n    })\n"
+        ],
+        [
+          4603,
+          4657,
+          ""
+        ],
+        [
+          4695,
+          4695,
+          "            width: parent.width / 2\n            text: \"update_1501_RadioButton_SystemInfoTab\"\n            font.bold: !idUPDATE_0122.showInstalledModules\n            onClicked: idUPDATE_0122.showInstalledModules = false\n        }\n        UiKit.LabelButton {\n"
+        ],
+        [
+          4735,
+          4794,
+          "            width: parent.width / 2\n            text: \"已安裝模組\"\n            font.bold: idUPDATE_0122.showInstalledModules\n            onClicked: idUPDATE_0122.showInstalledModules = true\n"
+        ],
+        [
+          4811,
+          4848,
+          "    model: showInstalledModules ? installedModulesModel : systemInfoModel\n\n    VisualItemModel {\n        id: installedModulesModel\n\n        Item {\n            Layout.fillWidth: true\n            implicitHeight: moduleRows.height + UiKit.ScreenInfo.dpiPx(40)\n            height: implicitHeight\n\n            Column {\n                id: moduleRows\n                anchors.left: parent.left\n                anchors.right: parent.right\n                anchors.top: parent.top\n                anchors.leftMargin: UiKit.ScreenInfo.dpiPx(36)\n                anchors.rightMargin: UiKit.ScreenInfo.dpiPx(36)\n                anchors.topMargin: UiKit.ScreenInfo.dpiPx(20)\n                spacing: UiKit.ScreenInfo.dpiPx(8)\n\n                Text {\n                    visible: installedModules.count === 0\n                    width: moduleRows.width\n                    height: Math.max(implicitHeight, UiKit.ScreenInfo.dpiPx(48))\n                    verticalAlignment: Text.AlignVCenter\n                    text: \"目前沒有已登錄的模組\"\n                    color: UiKit.Style.ambiance.wcb_2column_primary_info_font_color\n                    font.family: UiKit.Style.ambiance.font_1\n                    font.pixelSize: UiKit.Style.ambiance.global_content_font_default_size\n                }\n\n                Repeater {\n                    model: installedModules\n                    Text {\n                        width: moduleRows.width\n                        height: Math.max(implicitHeight, UiKit.ScreenInfo.dpiPx(48))\n                        verticalAlignment: Text.AlignVCenter\n                        text: idUPDATE_0122.moduleNames[fileName]\n                        color: UiKit.Style.ambiance.wcb_2column_primary_info_font_color\n                        font.family: UiKit.Style.ambiance.font_1\n                        font.pixelSize: UiKit.Style.ambiance.global_content_font_default_size\n                    }\n                }\n            }\n        }\n    }\n\n    VisualItemModel {\n        id: systemInfoModel\n"
+        ]
+      ],
+      "db2b609407137ba66535ce0fcc23666a947a00f5e20cda4f3a5e064df2bd3563": [
+        [
+          2765,
+          2841,
+          "                      \"NacModule-03-zh-tw.txt\"]\n"
+        ],
+        [
+          3006,
+          3174,
+          "        \"NacModule-02-fullscreen.txt\": \"手機投影滿版\",\n        \"NacModule-03-zh-tw.txt\": \"台灣繁體中文\"\n"
+        ],
+        [
+          5945,
+          5962,
+          "        Item {\n"
+        ],
+        [
+          5997,
+          6045,
+          "            implicitHeight: moduleRows.height + UiKit.ScreenInfo.dpiPx(40)\n            height: implicitHeight\n"
+        ],
+        [
+          6046,
+          6411,
+          "            Column {\n                id: moduleRows\n                anchors.left: parent.left\n                anchors.right: parent.right\n                anchors.top: parent.top\n                anchors.leftMargin: UiKit.ScreenInfo.dpiPx(36)\n                anchors.rightMargin: UiKit.ScreenInfo.dpiPx(36)\n                anchors.topMargin: UiKit.ScreenInfo.dpiPx(20)\n                spacing: UiKit.ScreenInfo.dpiPx(8)\n"
+        ],
+        [
+          6412,
+          6475,
+          ""
+        ],
+        [
+          6498,
+          6560,
+          "                    visible: installedModules.count === 0\n                    width: moduleRows.width\n                    height: Math.max(implicitHeight, UiKit.ScreenInfo.dpiPx(48))\n                    verticalAlignment: Text.AlignVCenter\n                    text: \"目前沒有已登錄的模組\"\n"
+        ],
+        [
+          6795,
+          6795,
+          "                }\n\n                Repeater {\n                    model: installedModules\n                    Text {\n                        width: moduleRows.width\n                        height: Math.max(implicitHeight, UiKit.ScreenInfo.dpiPx(48))\n                        verticalAlignment: Text.AlignVCenter\n                        text: idUPDATE_0122.moduleNames[fileName]\n                        color: UiKit.Style.ambiance.wcb_2column_primary_info_font_color\n                        font.family: UiKit.Style.ambiance.font_1\n                        font.pixelSize: UiKit.Style.ambiance.global_content_font_default_size\n                    }\n"
+        ]
+      ]
+    },
+    "stock_edits": [
+      [
+        2307,
+        2342,
+        ""
+      ],
+      [
+        2553,
+        3101,
+        ""
+      ],
+      [
+        5186,
+        5186,
+        "            id: update_1501_RadioButton_SystemInfoTab\n"
+      ],
+      [
+        5224,
+        5260,
+        "            anchors.right: parent.right\n\n"
+      ],
+      [
+        5318,
+        5716,
+        ""
+      ],
+      [
+        5733,
+        7747,
+        "    model:\n        VisualItemModel {\n"
+      ]
+    ]
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Swl/qml/SwlHMILib/UPDATE_0126SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "79e3e81b3dea7b40a890471728e7daf2ed1a403e4bf669dfee993ac929cf324c",
+    "encoding": "utf-8",
+    "before": [
+      "7d4cd14c0fcf2a7990ea420699895eeb51b48c7423e2d27ab5cc52364ed39889"
+    ],
+    "patches": {
+      "7d4cd14c0fcf2a7990ea420699895eeb51b48c7423e2d27ab5cc52364ed39889": [
+        [
+          3229,
+          3229,
+          "        Text {\n            visible: DataExchange.systemInfoIndex === 0\n            color: Style.ambiance.wcb_2column_secondary_info_font_color\n            font.family: Style.ambiance.font_1\n            font.pixelSize: Style.ambiance.global_content_font_default_size\n            textFormat: Text.PlainText\n            text: \"[DS.Tawian]\\nJustin Tsai\"\n        }\n"
+        ]
+      ]
+    },
+    "stock_edits": [
+      [
+        3229,
+        3589,
+        ""
+      ]
+    ]
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/Carousel/MenuPopup_GeneralMenuLogic.qml",
+    "permissions": "preserve",
+    "after": "6fd52d09983936bd18956a215f6ef1095ac10fbf5cec177e5933242f994575b5",
+    "encoding": "utf-8",
+    "before": [
+      "712c1cf43ebedfb8dcfb9951f8b6605efdec51f5ea89d51d43892f2727f9bfca"
+    ],
+    "patches": {
+      "712c1cf43ebedfb8dcfb9951f8b6605efdec51f5ea89d51d43892f2727f9bfca": [
+        [
+          8795,
+          8795,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT MENU SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT MENU HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/Carousel/MenuPopup_GeneralMenuLogic_DS.qml",
+    "permissions": "preserve",
+    "after": "33b7a7c943d03157110291eb5628475e1dc713420384d94b5aadfd8a2105903b",
+    "encoding": "utf-8",
+    "before": [
+      "ebf081f5b8af8d46bd2dca5c484ed7bad20755a7438a2648ae8a9adf702c8e32"
+    ],
+    "patches": {
+      "ebf081f5b8af8d46bd2dca5c484ed7bad20755a7438a2648ae8a9adf702c8e32": [
+        [
+          6608,
+          6608,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT MENU SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT MENU HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/LWHDScreenUILogicZ5.qml",
+    "permissions": "preserve",
+    "after": "fb76dba21f3eb4f2df96e660973f59115f3b7ca3825a2e317ed2ea8e0791fe54",
+    "encoding": "utf-8",
+    "before": [
+      "2ee89822412423ae35b24b3d607d3b8ad1763a11272eb00ce217caf4a3271e02",
+      "32c996c0e261610e105e81edecaa3dcba2d38cd679f6c7e646f1431fea084e93",
+      "669a764529f436b50df3781cd0d5c16f4039f51d4c22abddea5b4ad735815983",
+      "69d03de821a1c40a852e05044f406e888e20b190f8a5090bafb82906bfae26f6",
+      "6db7440e5355f50259ccc482f0ce78dd3cdbdc16ac70bcdf368f646fbe2e0d64"
+    ],
+    "patches": {
+      "2ee89822412423ae35b24b3d607d3b8ad1763a11272eb00ce217caf4a3271e02": [
+        [
+          689,
+          720,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          750,
+          803,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          874,
+          920,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ]
+      ],
+      "32c996c0e261610e105e81edecaa3dcba2d38cd679f6c7e646f1431fea084e93": [
+        [
+          104,
+          104,
+          "import Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          190,
+          235,
+          "    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n"
+        ],
+        [
+          433,
+          806,
+          "    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n"
+        ],
+        [
+          812,
+          812,
+          "\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: 0\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ],
+      "669a764529f436b50df3781cd0d5c16f4039f51d4c22abddea5b4ad735815983": [
+        [
+          83,
+          83,
+          "import MonModule 1.0\nimport Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          168,
+          168,
+          "\n    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar LWHDScreenUILogicZ5.qml hidden:\", carPlayInForeground)\n\n    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: 0\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ],
+      "69d03de821a1c40a852e05044f406e888e20b190f8a5090bafb82906bfae26f6": [
+        [
+          689,
+          720,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          750,
+          803,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          874,
+          920,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ],
+        [
+          1157,
+          1227,
+          "            source: \"image://ambiance/FOND_trame_whd\"\n"
+        ]
+      ],
+      "6db7440e5355f50259ccc482f0ce78dd3cdbdc16ac70bcdf368f646fbe2e0d64": [
+        [
+          660,
+          660,
+          "    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: 0\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/LWHDScreenUILogicZ5_DS.qml",
+    "permissions": "preserve",
+    "after": "8cd436acf575b0f5b040ed1b4144607fda9434d16c1dcb9dfc733c89f7a81752",
+    "encoding": "utf-8",
+    "before": [
+      "4195ab0d1e5fd33a1655ee0a97e347bbba523bf20e6e4d291cab1a895a59a78a",
+      "68d3148f26b8b1bc2d4247392fd238c7d3da8786e13c28a5f3ccf240180d1de8",
+      "78e094f3a60bdd44c7ad167feb4817f4fe49c325792e30b78f5e557997f7c5b8",
+      "c27ae782ca0d60fb050c6bc6f33c6e43c3ea2b662d48edb9105694246edf2230",
+      "f4cceaf0c3f1ac43f7900b825aaf9529cd6b34a6afa2c859682b931b0321cb64"
+    ],
+    "patches": {
+      "4195ab0d1e5fd33a1655ee0a97e347bbba523bf20e6e4d291cab1a895a59a78a": [
+        [
+          1149,
+          1149,
+          "    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: 0\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n"
+        ]
+      ],
+      "68d3148f26b8b1bc2d4247392fd238c7d3da8786e13c28a5f3ccf240180d1de8": [
+        [
+          591,
+          591,
+          "import Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          676,
+          721,
+          "    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n"
+        ],
+        [
+          922,
+          1295,
+          "    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n"
+        ],
+        [
+          1301,
+          1301,
+          "\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: 0\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ],
+      "78e094f3a60bdd44c7ad167feb4817f4fe49c325792e30b78f5e557997f7c5b8": [
+        [
+          1178,
+          1209,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          1239,
+          1292,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          1363,
+          1409,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ]
+      ],
+      "c27ae782ca0d60fb050c6bc6f33c6e43c3ea2b662d48edb9105694246edf2230": [
+        [
+          1178,
+          1209,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          1239,
+          1292,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          1363,
+          1409,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ],
+        [
+          1646,
+          1716,
+          "            source: \"image://ambiance/FOND_trame_whd\"\n"
+        ]
+      ],
+      "f4cceaf0c3f1ac43f7900b825aaf9529cd6b34a6afa2c859682b931b0321cb64": [
+        [
+          570,
+          570,
+          "import MonModule 1.0\nimport Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          654,
+          654,
+          "\n    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar LWHDScreenUILogicZ5_DS.qml hidden:\", carPlayInForeground)\n\n    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: 0\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/RWHDScreenUILogicZ5.qml",
+    "permissions": "preserve",
+    "after": "deda0f72d0b340b9857a5c785b9380b823aa84cd883c302cfc14f3bdae104748",
+    "encoding": "utf-8",
+    "before": [
+      "16a96299148196007db686eb763ecb17807bea29d1444cfd3736b0d9de2bb0fc",
+      "4e8fe39eca9d5149dc18017c50de84eff8051e7ea4ae1ea8e8f36896dc2ac921",
+      "7bd0482e88346ad6a32b0b71957309af178d2432a52c6033d90455dd097b4527",
+      "a7a4a5ec42b7d8c288ac2e3989644c09ba93408355da0e88d66b93f68c74eced",
+      "f9a928324eb9e3fc6789368c9d5a00f0ff67a7f855d06fe6a82ba6431ddb52e5"
+    ],
+    "patches": {
+      "16a96299148196007db686eb763ecb17807bea29d1444cfd3736b0d9de2bb0fc": [
+        [
+          104,
+          104,
+          "import Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          201,
+          246,
+          "    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n"
+        ],
+        [
+          444,
+          817,
+          "    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n"
+        ],
+        [
+          823,
+          823,
+          "\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: -1600\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ],
+      "4e8fe39eca9d5149dc18017c50de84eff8051e7ea4ae1ea8e8f36896dc2ac921": [
+        [
+          700,
+          731,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          761,
+          814,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          885,
+          931,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ],
+        [
+          1172,
+          1242,
+          "            source: \"image://ambiance/FOND_trame_whd\"\n"
+        ]
+      ],
+      "7bd0482e88346ad6a32b0b71957309af178d2432a52c6033d90455dd097b4527": [
+        [
+          671,
+          671,
+          "    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: -1600\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n"
+        ]
+      ],
+      "a7a4a5ec42b7d8c288ac2e3989644c09ba93408355da0e88d66b93f68c74eced": [
+        [
+          700,
+          731,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          761,
+          814,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          885,
+          931,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ]
+      ],
+      "f9a928324eb9e3fc6789368c9d5a00f0ff67a7f855d06fe6a82ba6431ddb52e5": [
+        [
+          83,
+          83,
+          "import MonModule 1.0\nimport Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          179,
+          179,
+          "\n    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar RWHDScreenUILogicZ5.qml hidden:\", carPlayInForeground)\n\n    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: -1600\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/UIFramework/UIFwkApplications/HMIInternalApplication/qml/StatusBar/RWHDScreenUILogicZ5_DS.qml",
+    "permissions": "preserve",
+    "after": "de90d743a61b504884ca2676979e8147be49bbd58d96034aea0db9926eeee89f",
+    "encoding": "utf-8",
+    "before": [
+      "1ed6316531d47f93921b73664b01799625d57991bcae067af220de497042ef3e",
+      "46601c030d432fafadea5d9322ab24e3a5bbfc6c32c3ea35e6e09d757dcd0de8",
+      "7c28c7cb22d6f1b1e3f75acb0b622206f27cb9fddc3c6c9849e1ed0ceb25b17c",
+      "a6249495a87ecc30aa9f5007ce63ead27fc0dc2e2733863adf7634fbfda65e30",
+      "b2169560f574e0e1058a4d21385f5193237480da330b3fe4cd544f20c9d934ca"
+    ],
+    "patches": {
+      "1ed6316531d47f93921b73664b01799625d57991bcae067af220de497042ef3e": [
+        [
+          591,
+          591,
+          "import MonModule 1.0\nimport Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          687,
+          687,
+          "\n    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n    opacity: carPlayInForeground ? 0 : 1\n    enabled: !carPlayInForeground\n    onCarPlayInForegroundChanged: console.log(\"NAC CarPlay sidebar RWHDScreenUILogicZ5_DS.qml hidden:\", carPlayInForeground)\n\n    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: -1600\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ],
+      "46601c030d432fafadea5d9322ab24e3a5bbfc6c32c3ea35e6e09d757dcd0de8": [
+        [
+          612,
+          612,
+          "import Qt.labs.folderlistmodel 2.1\n"
+        ],
+        [
+          709,
+          754,
+          "    readonly property bool carPlayInForeground: carPlaySidebarState.count > 0\n"
+        ],
+        [
+          955,
+          1328,
+          "    FolderListModel {\n        id: carPlaySidebarState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-hide-sidebars\"]\n        showDirs: false\n"
+        ],
+        [
+          1334,
+          1334,
+          "\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: -1600\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n    }\n\n    Component.onCompleted: console.log(\"NAC_SIDEBAR_EVENT READY\")\n"
+        ]
+      ],
+      "7c28c7cb22d6f1b1e3f75acb0b622206f27cb9fddc3c6c9849e1ed0ceb25b17c": [
+        [
+          1211,
+          1242,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          1272,
+          1325,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          1396,
+          1442,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ],
+        [
+          1683,
+          1753,
+          "            source: \"image://ambiance/FOND_trame_whd\"\n"
+        ]
+      ],
+      "a6249495a87ecc30aa9f5007ce63ead27fc0dc2e2733863adf7634fbfda65e30": [
+        [
+          1211,
+          1242,
+          "        id: sidebarBackdropState\n"
+        ],
+        [
+          1272,
+          1325,
+          "        nameFilters: [\"nac-carplay-sidebar-background\"]\n"
+        ],
+        [
+          1396,
+          1442,
+          "        visible: sidebarBackdropState.count > 0\n"
+        ]
+      ],
+      "b2169560f574e0e1058a4d21385f5193237480da330b3fe4cd544f20c9d934ca": [
+        [
+          1182,
+          1182,
+          "    }\n\n    FolderListModel {\n        id: sidebarBackdropState\n        folder: \"file:///run\"\n        nameFilters: [\"nac-carplay-sidebar-background\"]\n        showDirs: false\n    }\n\n    Item {\n        anchors.fill: parent\n        visible: sidebarBackdropState.count > 0\n        clip: true\n        z: -100\n\n        Rectangle {\n            anchors.fill: parent\n            color: Style.ambiance.color_black\n        }\n\n        Image {\n            x: -1600\n            width: 1920\n            height: parent.height\n            source: \"image://ambiance/FOND_trame_whd\"\n        }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_0108SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "0de59a6fab161926adeec5ba1bf7e4e305530f0e613c3f9dac72d7c23d027725",
+    "encoding": "utf-8",
+    "before": [
+      "23ae9d9a6736b6e2b97d7c3ba7b4b709206726c8ea73d67bad36775469cafa13"
+    ],
+    "patches": {
+      "23ae9d9a6736b6e2b97d7c3ba7b4b709206726c8ea73d67bad36775469cafa13": [
+        [
+          3090,
+          3090,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0108 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0108 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_0109SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "4a9aeca46ab34287f723c48ad8d989627622e09c64d054a2e6ca38aa07684568",
+    "encoding": "utf-8",
+    "before": [
+      "58acbd3291398118e7a4f5dd0d89423774688fc69ef88711a50f71c03ea6411d"
+    ],
+    "patches": {
+      "58acbd3291398118e7a4f5dd0d89423774688fc69ef88711a50f71c03ea6411d": [
+        [
+          8926,
+          8926,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0109 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0109 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_0158SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "70d417d706f112855ebada4df402047ad1333435be93ef1d28a93410fd8f747b",
+    "encoding": "utf-8",
+    "before": [
+      "7e98c33d35bcdbb65cea18cd7afc046ef8594cbd00448af4f764211478f1fe50"
+    ],
+    "patches": {
+      "7e98c33d35bcdbb65cea18cd7afc046ef8594cbd00448af4f764211478f1fe50": [
+        [
+          12991,
+          12991,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0158 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0158 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_0162SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "6ad4b0e3721080bd59a71b03d6a7b500e6c7b5168c854e99fe7c82336e242014",
+    "encoding": "utf-8",
+    "before": [
+      "12fed401ae41f988b8ca5234ff91ed30197cabadb1772ee77301e7bf86a788f5"
+    ],
+    "patches": {
+      "12fed401ae41f988b8ca5234ff91ed30197cabadb1772ee77301e7bf86a788f5": [
+        [
+          3755,
+          3755,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0162 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0162 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_0164SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "3897fc1c1507d179505fb745f3c8b86b48eb1f3c33264cc04cdfa19716f16a63",
+    "encoding": "utf-8",
+    "before": [
+      "90901c625739f2305a559a21a350c3dfbe2117033b88b13a9172ee9bb15d2ae9"
+    ],
+    "patches": {
+      "90901c625739f2305a559a21a350c3dfbe2117033b88b13a9172ee9bb15d2ae9": [
+        [
+          3987,
+          3987,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0164 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0164 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_0166SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "bb0b1b10e469380fcfe4302c7de1423d62cd3bb768823d0e517db53df9c0fc0d",
+    "encoding": "utf-8",
+    "before": [
+      "519398e9b96dfe3b61150e5566bf867cbc582134ba532d4bcf21a04c9ba79a7d"
+    ],
+    "patches": {
+      "519398e9b96dfe3b61150e5566bf867cbc582134ba532d4bcf21a04c9ba79a7d": [
+        [
+          14186,
+          14186,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0166 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0166 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_0167SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "d4b68786374ca33369e2ba8049dea8cc2d603d8b657689fc777ff84b3edd7ddb",
+    "encoding": "utf-8",
+    "before": [
+      "bed40efe189e3b0fe5faf540dbcaa3825798c85fcc23b1e37a4dc5ec1e252e27"
+    ],
+    "patches": {
+      "bed40efe189e3b0fe5faf540dbcaa3825798c85fcc23b1e37a4dc5ec1e252e27": [
+        [
+          13722,
+          13722,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0167 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_0167 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_3644SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "6c644c6c069a623d6a378a36a4e8349bfbd77e3e9f5fc07666069e6f8c272848",
+    "encoding": "utf-8",
+    "before": [
+      "53c6284287ebeab7746abc1e071c41ed7642a3cdd3d3144c362e56194dcf7292"
+    ],
+    "patches": {
+      "53c6284287ebeab7746abc1e071c41ed7642a3cdd3d3144c362e56194dcf7292": [
+        [
+          21631,
+          21631,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_3644 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_3644 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "media/datastore/ui/HMIApplications/Vehicle/DriveHMILib/qml/DriveHMILib/DRIVE_3783SkinLogic.qml",
+    "permissions": "preserve",
+    "after": "2805db5a829dd3dcab56fc4a8f31ba7ae04b557f491b0c5a605ac48beb56f1ac",
+    "encoding": "utf-8",
+    "before": [
+      "6cf3a9b66e851cb35e21def3b444bd2b52020f51fc73f94d7b3ccd4185f62d33"
+    ],
+    "patches": {
+      "6cf3a9b66e851cb35e21def3b444bd2b52020f51fc73f94d7b3ccd4185f62d33": [
+        [
+          21015,
+          21015,
+          "    Connections {\n        target: screenManager\n        onSgnShowing: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_3783 SHOW\")\n        onSgnHiding: console.log(\"NAC_SIDEBAR_EVENT CAMERA DRIVE_3783 HIDE\")\n    }\n"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "opt/nac-carplay-fullscreen/foreground-stream.sh",
+    "permissions": "755",
+    "after": "031b83187e11490546f518ded3bf5082c747133ca9d4b828e9c5badd3b09b959",
+    "helper": "foreground-stream.sh",
+    "before": [
+      "5f1ddc182c70e512e65830818acb18276b29903c0ae10e367987a9cbca6d4a88",
+      "74ede7d2e2ce65cba8a68dc323aa70e86eb398a17b3951badc63552d265723e8",
+      "absent"
+    ]
+  },
+  {
+    "path": "opt/nac-carplay-fullscreen/foreground.sh",
+    "permissions": "755",
+    "after": "41b77532d3aa687ec4ebea66001f452a98939c52652f650a83c741c1fcfc8614",
+    "helper": "foreground.sh",
+    "before": [
+      "4a7070c0d3e22d58cdcae22c1eda5aead0eef5be08bef6c27989f8b875e9bb59",
+      "5f3f5af773cadbcd862e5bf2d503c2af9768d0b735233e2204231ec963855e88",
+      "absent",
+      "ba6d0ad7cbb9a704dc61659a1aa3f7943de96a2a6181d9d07fd4aeff83f6bf7f",
+      "83c5d04b61bb713749734d3bd80a4377c94bfedcb8aabc5b828d87c3d516b64e"
+    ],
+    "layouts": {
+      "centered": {
+        "before": [
+          "4a7070c0d3e22d58cdcae22c1eda5aead0eef5be08bef6c27989f8b875e9bb59",
+          "5f3f5af773cadbcd862e5bf2d503c2af9768d0b735233e2204231ec963855e88",
+          "absent",
+          "ba6d0ad7cbb9a704dc61659a1aa3f7943de96a2a6181d9d07fd4aeff83f6bf7f",
+          "83c5d04b61bb713749734d3bd80a4377c94bfedcb8aabc5b828d87c3d516b64e",
+          "87190b36f455e499dc2ccb3e12deea23a332e4997dfb1070a9f7b5f73fb19b74"
+        ]
+      },
+      "right-margin": {
+        "before": [
+          "4a7070c0d3e22d58cdcae22c1eda5aead0eef5be08bef6c27989f8b875e9bb59",
+          "5f3f5af773cadbcd862e5bf2d503c2af9768d0b735233e2204231ec963855e88",
+          "absent",
+          "ba6d0ad7cbb9a704dc61659a1aa3f7943de96a2a6181d9d07fd4aeff83f6bf7f",
+          "83c5d04b61bb713749734d3bd80a4377c94bfedcb8aabc5b828d87c3d516b64e",
+          "41b77532d3aa687ec4ebea66001f452a98939c52652f650a83c741c1fcfc8614"
+        ],
+        "after": "87190b36f455e499dc2ccb3e12deea23a332e4997dfb1070a9f7b5f73fb19b74",
+        "helper": "right-margin/foreground.sh"
+      }
+    }
+  },
+  {
+    "path": "opt/nac-carplay-fullscreen/sidebar-picking",
+    "permissions": "755",
+    "after": "5b7f3f60ac2dc5bb5713ed7972020bb9b939b7494b3d964e10e775b4d0e2f79b",
+    "helper": "sidebar-picking",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "opt/nac-carplay-fullscreen/sidebar-state.awk",
+    "permissions": "644",
+    "after": "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df",
+    "helper": "44.07.33.32/sidebar-state.awk",
+    "before": [
+      "18ccbb0755860c7b6582a9243192f3b4d503c7a28976e9b37da137a51bfd0855",
+      "2cf11d6ee070ec16ab39828af0439c11e94d480839e5b3cd70f131206bf9f440",
+      "9ae6b8c4fc3541751d859b163eb4de307f8a7ce1605b9780732a2976888ee6d0",
+      "absent",
+      "b5a532c43142494dae179e72d237b53e95bbed701c4a74f67a5f6efac72fc672",
+      "5a8e994fca43edd78e63a9d6e438db5fb05c294f646f76fca77176beb9554d26"
+    ]
+  },
+  {
+    "path": "usr/bin/conn_AndroidAutoProjection.out",
+    "permissions": "preserve",
+    "after": "5ff4047f472448446a8e2e48a0e3a5dac5f37c1b436a214536651ec0f5772bd8",
+    "encoding": "hex",
+    "before": [
+      "cc32651e803a1b8a815a2b47e2eacf94fd27bc8757c9b38bb43b1d28aefae415"
+    ],
+    "patches": {
+      "cc32651e803a1b8a815a2b47e2eacf94fd27bc8757c9b38bb43b1d28aefae415": [
+        [
+          454560,
+          454562,
+          "3c02"
+        ],
+        [
+          454748,
+          454752,
+          "00f020e3"
+        ],
+        [
+          456856,
+          456861,
+          "03005ae300"
+        ],
+        [
+          456862,
+          456887,
+          "5703b400560348029d0500005003e3fdff1a1e0da0e3841300"
+        ],
+        [
+          456888,
+          456895,
+          "a4038de5a8138d"
+        ],
+        [
+          456896,
+          456911,
+          "ac738de5b0638de5b4038de5b8138d"
+        ],
+        [
+          456912,
+          456916,
+          "c6fdffea"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "usr/bin/nac-aa-auto-open",
+    "permissions": "755",
+    "after": "02cd4946a61928d8817cbfc521128a01136f87d172e8f4da0a3b8c7ef4748752",
+    "helper": "nac-aa-auto-open",
+    "before": [
+      "absent",
+      "b8aab9966059e01145ba09d672a21e9697f5c1eee71941f4f32327546c7baef3"
+    ]
+  },
+  {
+    "path": "usr/bin/nac-aa-usb-event",
+    "permissions": "755",
+    "after": "352ac2b46b59410a2784ca1a5a6bf582561cb32c40803eec7cd197adfd333e0c",
+    "helper": "nac-aa-usb-event",
+    "before": [
+      "absent"
+    ]
+  },
+  {
+    "path": "usr/lib/ovip/AAuto/libAAutoHMILib.so.1.0.0",
+    "permissions": "preserve",
+    "after": "55119caf6b92f0911fc93d88f96bb55de4d58a34888f0050924ab2715b2a79d0",
+    "encoding": "hex",
+    "before": [
+      "4b7533e83e2c30282738a0599358b129824488783de9510ebfca1dcea0b0e354"
+    ],
+    "patches": {
+      "4b7533e83e2c30282738a0599358b129824488783de9510ebfca1dcea0b0e354": [
+        [
+          247368,
+          247370,
+          "1e0d"
+        ],
+        [
+          257020,
+          257037,
+          "240099e5000050e31800001a280099e500"
+        ],
+        [
+          257038,
+          257057,
+          "50e31500001a2c0099e51e0d50e31200001a30"
+        ],
+        [
+          257058,
+          257059,
+          "99"
+        ],
+        [
+          257060,
+          257069,
+          "2d0e50e30f00001a34"
+        ],
+        [
+          257070,
+          257095,
+          "99e5000050e30c00001a3c0099e51e0d50e30900001a400099"
+        ],
+        [
+          257096,
+          257111,
+          "381400e3010050e10500001a3c009d"
+        ],
+        [
+          257112,
+          257131,
+          "5a0f50e30200001ab400a0e3000060e2380089"
+        ],
+        [
+          257132,
+          257180,
+          "730100ea00f020e300f020e300f020e300f020e300f020e300f020e300f020e300f020e300f020e300f020e300f020e3"
+        ],
+        [
+          354900,
+          354907,
+          "000095e5050d50"
+        ],
+        [
+          354908,
+          354913,
+          "0e00001a04"
+        ],
+        [
+          354914,
+          354937,
+          "95e5000050e30b00001a080095e53f1600e3010050e107"
+        ],
+        [
+          354938,
+          354941,
+          "001a0c"
+        ],
+        [
+          354942,
+          354949,
+          "95e5cf1200e301"
+        ],
+        [
+          354950,
+          354961,
+          "50e10300001a0000a0e300"
+        ],
+        [
+          354962,
+          354973,
+          "85e57f0700e3080085e5dc"
+        ],
+        [
+          354974,
+          354988,
+          "00ea00f020e300f020e300f020e3"
+        ],
+        [
+          354989,
+          354991,
+          "f020"
+        ],
+        [
+          354992,
+          355028,
+          "00f020e300f020e300f020e300f020e300f020e300f020e300f020e300f020e300f020e3"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "usr/lib/ovip/Android/libAndroidAutoAppLogic.so",
+    "permissions": "preserve",
+    "after": "d8035eb4cf679b295c7787a737cb5fa54be6c2bdf11268257f9b677cf9073a82",
+    "encoding": "hex",
+    "before": [
+      "d4acb1dca169adf53a74d0dad4295d484c7acf242a123799eb5bfe488545d18f"
+    ],
+    "patches": {
+      "d4acb1dca169adf53a74d0dad4295d484c7acf242a123799eb5bfe488545d18f": [
+        [
+          1354321,
+          1354334,
+          "6574632f6e61632d61612e6366"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0",
+    "permissions": "preserve",
+    "after": "be61f5e06bd895959a52743237de74150865f4b8c268029734b948d3803dca42",
+    "encoding": "hex",
+    "before": [
+      "8c416a2267b1c074b44fb5b581ce630129c08189683d6741b704cc3759595bb8"
+    ],
+    "patches": {
+      "8c416a2267b1c074b44fb5b581ce630129c08189683d6741b704cc3759595bb8": [
+        [
+          332960,
+          332961,
+          "78"
+        ],
+        [
+          612528,
+          612531,
+          "238100"
+        ],
+        [
+          615752,
+          615753,
+          "f3"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "usr/lib/ovip/HMIInternal/HMIInternalApplication/libHMIInternalApplication.so.1.0.0",
+    "permissions": "preserve",
+    "after": "d2a8d59193ff50ca4f5e210560f835df75188b79281642607ed8257aeae4ccdc",
+    "encoding": "hex",
+    "before": [
+      "75d94d19812678d0ce7f91c36149b06054a7a44286a31e0e71eca208982a31ae"
+    ],
+    "patches": {
+      "75d94d19812678d0ce7f91c36149b06054a7a44286a31e0e71eca208982a31ae": [
+        [
+          122528,
+          122545,
+          "6000d5e5000050e32e00000a207095e500"
+        ],
+        [
+          122546,
+          122554,
+          "57e32b00000a0700"
+        ],
+        [
+          122555,
+          122565,
+          "e10010a0e32bebffeb00"
+        ],
+        [
+          122566,
+          122589,
+          "a0e10700a0e152f1ffeb000056e12300002a0190a0e307"
+        ],
+        [
+          122592,
+          122594,
+          "0910"
+        ],
+        [
+          122595,
+          122613,
+          "e101f1ffeb000050e31d00001a019089e205"
+        ],
+        [
+          122614,
+          122632,
+          "59e3f7ffff3a0700a0e10610a0e177f1ffeb"
+        ],
+        [
+          122634,
+          122635,
+          "50"
+        ],
+        [
+          122636,
+          122637,
+          "15"
+        ],
+        [
+          122639,
+          122642,
+          "0a0620"
+        ],
+        [
+          122643,
+          122657,
+          "e108008de20710a0e155efffeb08"
+        ],
+        [
+          122658,
+          122659,
+          "9d"
+        ],
+        [
+          122660,
+          122665,
+          "041090e50d"
+        ],
+        [
+          122666,
+          122680,
+          "51e311005113160051130900001a"
+        ],
+        [
+          122681,
+          122693,
+          "2090e5022080e024308fe2b2"
+        ],
+        [
+          122694,
+          122705,
+          "d2e001c0d3e40c0050e102"
+        ],
+        [
+          122706,
+          122756,
+          "001a011051e2f9ffff1a0040a0e308008de2f0edffeb0f0000ea494e5445524e45545f30303333536b696e4c6f6769630000"
+        ]
+      ]
+    }
+  },
+  {
+    "path": "usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0",
+    "permissions": "preserve",
+    "after": "30974330193726230552127e9478aa6a84b18bba2568a8ebbfb61339d73c52e6",
+    "encoding": "hex",
+    "before": [
+      "cea8aeb915175a510e9360dd3deb28d0ad981d1e5129adf16087ca74a4bb0e96"
+    ],
+    "patches": {
+      "cea8aeb915175a510e9360dd3deb28d0ad981d1e5129adf16087ca74a4bb0e96": [
+        [
+          146208,
+          146209,
+          "00"
+        ],
+        [
+          146224,
+          146225,
+          "00"
+        ],
+        [
+          398520,
+          398533,
+          "000052e318109105bfcdfe0a00"
+        ],
+        [
+          398534,
+          398556,
+          "a0e30020a0e37f3700e3cfc200e30e1080e81eff2fe1"
+        ]
+      ]
+    },
+    "layouts": {
+      "centered": {
+        "before": [
+          "cea8aeb915175a510e9360dd3deb28d0ad981d1e5129adf16087ca74a4bb0e96",
+          "3aa88e39b8a3f1ba1875523b8b6f3228ef260b5f49a436bc6ba4f4f658d70715"
+        ],
+        "patches": {
+          "3aa88e39b8a3f1ba1875523b8b6f3228ef260b5f49a436bc6ba4f4f658d70715": [
+            [
+              398540,
+              398541,
+              "7f"
+            ]
+          ]
+        }
+      },
+      "right-margin": {
+        "before": [
+          "cea8aeb915175a510e9360dd3deb28d0ad981d1e5129adf16087ca74a4bb0e96",
+          "30974330193726230552127e9478aa6a84b18bba2568a8ebbfb61339d73c52e6"
+        ],
+        "after": "3aa88e39b8a3f1ba1875523b8b6f3228ef260b5f49a436bc6ba4f4f658d70715",
+        "patches": {
+          "cea8aeb915175a510e9360dd3deb28d0ad981d1e5129adf16087ca74a4bb0e96": [
+            [
+              146208,
+              146209,
+              "00"
+            ],
+            [
+              146224,
+              146225,
+              "00"
+            ],
+            [
+              398520,
+              398533,
+              "000052e318109105bfcdfe0a00"
+            ],
+            [
+              398534,
+              398556,
+              "a0e30020a0e3773700e3cfc200e30e1080e81eff2fe1"
+            ]
+          ],
+          "30974330193726230552127e9478aa6a84b18bba2568a8ebbfb61339d73c52e6": [
+            [
+              398540,
+              398541,
+              "77"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  {
+    "path": "usr/share/ovip/ScreenManager/ScreenAreas.ini",
+    "permissions": "preserve",
+    "after": "921bcf5eb653b0c239ccefa9ca2998487bea262ecb106c15538fbfd9ba9247d1",
+    "encoding": "utf-8",
+    "before": [
+      "921bcf5eb653b0c239ccefa9ca2998487bea262ecb106c15538fbfd9ba9247d1"
+    ],
+    "patches": {
+      "921bcf5eb653b0c239ccefa9ca2998487bea262ecb106c15538fbfd9ba9247d1": []
+    }
+  }
+]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.9
+
+- Adds WHD `44.07.05.22` recipes for centered and 8 px right-margin CarPlay, fullscreen Android Auto and wired auto-entry. Both layouts passed on-device preflight.
+
 ## 0.3.8
 
 - Supports the eMMC/ext4 root filesystem alongside NAND/UBIFS, preserving the initial mount mode during installation and restore. Thanks to VLud for the report and foblas for [PR #3](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/pull/3).

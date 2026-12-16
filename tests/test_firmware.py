@@ -19,7 +19,7 @@ class FirmwareTests(unittest.TestCase):
         progress.assert_not_called()
 
     def test_other_wave4_releases_warn_and_continue(self):
-        for version, quote in (("44.07.05.22", '"'), ("42.03.33.42", "'"), ("45.01.01.01", "")):
+        for version, quote in (("44.07.05.23", '"'), ("42.03.33.42", "'"), ("45.01.01.01", "")):
             with self.subTest(version=version), patch.object(main, "progress") as progress:
                 release = f'NAME="NAC\nWAVE_W4_NAC Linux"\nVERSION_ID={quote}NAC_SOC_SYS_{version}_NAC{quote}\n'
                 self.assertEqual(main.check_firmware(release), version)
@@ -56,7 +56,7 @@ class FirmwareTests(unittest.TestCase):
             main.compatible_profile(SimpleNamespace(run=lambda _: reply), profiles)
 
     def test_right_margin_and_centered_are_distinct_and_support_switching(self):
-        for firmware in ("44.06.44.22", "44.07.33.32"):
+        for firmware in main.projection.RIGHT_MARGIN_FIRMWARES:
             with self.subTest(firmware=firmware):
                 original = main.projection.load_targets(firmware)
                 centered = main.projection.load_targets(firmware, layout="centered")
