@@ -114,6 +114,8 @@ Detected {firmware}. Vehicle testing covers only {tested}. The verified file has
 The NAC returned an invalid staging path.|Le NAC a renvoyé un chemin temporaire invalide.|車機回報的暫存路徑無效。
 The NAC operation failed (exit status {status}).|Échec de l’opération sur le NAC (code {status}).|車機操作失敗（狀態碼 {status}）。
 Current NAC IPv4 address: |Adresse IPv4 actuelle du NAC : |NAC 當下的 IPv4 位址：
+A file changed during restore preflight at {path}.|Le fichier {path} a changé pendant la vérification avant restauration.|還原預檢期間檔案已變更（{path}）。
+The current file at {path} differs from both states recorded by this backup. Restore newer backups first if you installed another version.|Le fichier actuel {path} diffère des deux états enregistrés par cette sauvegarde. Si vous avez installé une autre version, restaurez les sauvegardes plus récentes en premier.|目前檔案（{path}）與這份備份的安裝前、安裝後狀態均不符。若曾安裝其他版本，請先還原較新的備份。
 Unexpected firmware file at {path}.|Fichier du micrologiciel inattendu à l’emplacement {path}.|韌體檔案與預期不符（{path}）。
 Patch output failed SHA-256 verification at {path}.|Le fichier généré a échoué à la vérification SHA-256 ({path}).|套用差異後未通過 SHA-256 校驗（{path}）。
 Bundled helper failed SHA-256 verification at {path}.|L’auxiliaire fourni a échoué à la vérification SHA-256 ({path}).|隨附工具未通過 SHA-256 校驗（{path}）。

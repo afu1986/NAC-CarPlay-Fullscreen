@@ -15,6 +15,7 @@ python -m PyInstaller --noconfirm --clean --onefile --console --noupx `
   --add-data "${projection}/44.06.44.22.json:${projection}" `
   --add-data "${projection}/44.07.05.22.json:${projection}" `
   --add-data "${projection}/44.07.33.32.json:${projection}" `
+  --add-data "${projection}/restore-0.3.1.tsv:${projection}" `
   --add-data "${projection}/deploy.sh:${projection}" `
   --add-data "${projection}/mounts.sh:${projection}" `
   --add-data "${projection}/helpers:${projection}/helpers" `

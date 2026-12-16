@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.9"
+VERSION = "0.3.10"
 TITLE = "CarPlay / Android Auto Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -134,8 +134,8 @@ def profile_manifest(targets):
                    for item in targets).encode()
 
 
-def compatible_profile(connection, profiles):
-    paths = sorted({item.path for _, targets in profiles for item in targets})
+def target_hashes(connection, paths):
+    paths = sorted(paths)
     arguments = " ".join(shlex.quote("/" + path) for path in paths)
     reply = connection.run(
         f"for p in {arguments}; do "
@@ -146,8 +146,11 @@ def compatible_profile(connection, profiles):
     rows = [re.fullmatch(r"([a-zA-Z0-9_./@-]+) ([a-f0-9]{64}|absent|unexpected)", line) for line in reply]
     if len(rows) != len(paths) or not all(rows) or {row[1] for row in rows} != set(paths):
         raise InstallerError(t("Could not read or validate the required data."))
-    installed = {row[1]: row[2] for row in rows}
+    return {row[1]: row[2] for row in rows}
 
+
+def compatible_profile(connection, profiles):
+    installed = target_hashes(connection, {item.path for _, targets in profiles for item in targets})
     closest = None
     for profile in profiles:
         _, targets = profile
@@ -159,7 +162,7 @@ def compatible_profile(connection, profiles):
     raise ProfileError("Unexpected firmware file at {path}.", closest[0])
 
 
-def build_payload(targets, read, *, full_projection=False):
+def build_payload(targets, read, *, full_projection=False, restore_state=None):
     manifest = profile_manifest(targets)
     directory = projection.DIRECTORY if full_projection else DIRECTORY
     archive = io.BytesIO()
@@ -174,12 +177,22 @@ def build_payload(targets, read, *, full_projection=False):
         add("deploy.sh", (directory / "deploy.sh").read_bytes())
         add("mounts.sh", (projection.DIRECTORY / "mounts.sh").read_bytes())
         for item in targets:
-            data = item.materialize(read)
+            if restore_state is None:
+                data = item.materialize(read)
+            else:
+                current = restore_state[item.path]
+                if current == "absent":
+                    continue
+                data = read(item.path)
+                if sha(data) != current:
+                    raise ProfileError("A file changed during restore preflight at {path}.", item.path)
             add("payload/" + item.path, data)
-            if full_projection:
-                stock = item.stock(data)
-                if stock is not None:
-                    add("stock/" + item.path, stock)
+            if full_projection and item.stock_edits is not None:
+                if sha(data) == item.before:
+                    stock = data
+                else:
+                    stock = item.stock(item.materialize(lambda _: data))
+                add("stock/" + item.path, stock)
     return archive.getvalue(), manifest
 
 
@@ -368,6 +381,19 @@ def parse_backup(directory, targets, profile_data):
         raise InstallerError(t("The backup contains an invalid service state."))
     if (directory / "before-dir").read_text() not in {"present\n", "absent\n"}:
         raise InstallerError(t("The backup contains an invalid service directory state."))
+    return records
+
+
+def restore_file_state(connection, targets, backup_records):
+    state = target_hashes(connection, {item.path for item in targets})
+    for item in targets:
+        if state[item.path] not in (item.after, backup_records[item.path]):
+            raise ProfileError(
+                "The current file at {path} differs from both states recorded by this backup. "
+                "Restore newer backups first if you installed another version.",
+                item.path,
+            )
+    return state
 
 
 def parse_hardware_address(data):
@@ -544,6 +570,7 @@ def main(argv=None, *, banner=True):
                       for item in targets if item.path == projection.CARPLAY_AL)
     carplay_targets = [carplay_al if item.path == projection.CARPLAY_AL else item for item in legacy_targets]
     if args.validate_payload:
+        projection.load_v031_restore_targets()
         for _, targets in (*projection_profiles, *margin_profiles):
             progress("Validated recipe structure and bundled helper hashes for {count} targets.", count=len(targets))
         targets = carplay_targets
@@ -575,7 +602,7 @@ def main(argv=None, *, banner=True):
         try:
             progress("Connecting to {host}.", host=connection.host)
             connection.open()
-            check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
+            firmware = check_firmware(connection.run("cat /etc/os-release").decode(errors="replace"))
             profiles = [*projection_profiles, (None, carplay_targets)]
             if backup_dir:
                 recorded = (backup_dir / "profile.tsv").read_bytes()
@@ -592,6 +619,8 @@ def main(argv=None, *, banner=True):
                     *profiles, *margin_profiles, prior_centered, *previous_projection,
                     (None, previous_carplay), (None, legacy_targets),
                 )
+                if firmware == FIRMWARE:
+                    restore_profiles += ((FIRMWARE, projection.load_v031_restore_targets()),)
                 profile = next((entry for entry in restore_profiles
                                 if recorded == profile_manifest(entry[1])), None)
                 if profile is None:
@@ -601,15 +630,17 @@ def main(argv=None, *, banner=True):
                 profile = compatible_profile(connection, margin_profiles if args.right_margin else profiles)
             recipe, targets = profile
             full_projection = recipe is not None
+            restore_state = None
+            if backup_dir:
+                records = parse_backup(backup_dir, targets, profile_manifest(targets))
+                restore_state = restore_file_state(connection, targets, records)
             payload, manifest = build_payload(
                 targets, lambda path: connection.run(f"cat {shlex.quote('/' + path)}"),
-                full_projection=full_projection,
+                full_projection=full_projection, restore_state=restore_state,
             )
             progress("Verified SHA-256 for {count} deployment targets.", count=len(targets))
             if DETAILS:
                 progress("Staging archive size: {size:,} bytes.", size=len(payload))
-            if backup_dir:
-                parse_backup(backup_dir, targets, manifest)
             stage = connection.run("mktemp -d /tmp/nac-oneclick.XXXXXX").decode().strip()
             if not re.fullmatch(STAGE_PATTERN, stage):
                 raise InstallerError(t("The NAC returned an invalid staging path."))

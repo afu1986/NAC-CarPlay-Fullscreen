@@ -275,6 +275,8 @@ cleanup() {
         else
             status=2
         fi
+    elif [ "$root_writable" -eq 1 ]; then
+        verify_root_mount rw || status=2
     fi
     if [ "$stopped" -eq 1 ]; then
         event SERVICES_START
@@ -317,13 +319,14 @@ while read -r target perms after allowed; do
     old=$(awk -v p="$target" '$1==p {print $2}' before.tsv)
     [ -n "$old" ]
     case ",$allowed,$after," in *,"$old",*) ;; *) exit 2;; esac
-    [ "$(digest "$stage/payload/$target")" = "$after" ]
     if [ "$old" != absent ]; then [ "$(digest "$stage/original/$target")" = "$old" ]; fi
+    current=$(actual "$target")
     if [ "$mode" = install ]; then
-        before=$old
+        [ "$current" = "$old" ] || { event CHANGED_SINCE_BACKUP; exit 2; }
+        expected_payload=$after
         desired=$after
     else
-        before=$after
+        expected_payload=$current
         desired=$old
         if shared_info "$target"; then
             stock_hash=${allowed%%,*}
@@ -337,9 +340,15 @@ while read -r target perms after allowed; do
             fi
         fi
     fi
-    [ "$(actual "$target")" = "$before" ] || { event CHANGED_SINCE_BACKUP; exit 2; }
+    if [ "$mode" = restore ] && [ "$current" != "$after" ] && [ "$current" != "$desired" ]; then
+        event CHANGED_SINCE_BACKUP
+        exit 2
+    fi
+    if [ "$mode" = install ] || [ "$current" != "$desired" ]; then
+        [ "$(digest "$stage/payload/$target")" = "$expected_payload" ] || exit 2
+    fi
     printf '%s %s\n' "$target" "$desired" >> planned.tsv
-    if [ "$before" != "$desired" ]; then printf '%s %s %s\n' "$target" "$perms" "$old" >> pending.tsv; fi
+    if [ "$current" != "$desired" ]; then printf '%s %s %s\n' "$target" "$perms" "$old" >> pending.tsv; fi
 done < profile.tsv
 
 if [ "$manage_sidebar" -eq 0 ]; then
@@ -348,8 +357,9 @@ elif [ "$mode" = install ]; then
     [ "$prior_link" = "$(cat before-link)" ]
     next_link=enabled
 else
-    [ "$prior_link" = enabled ]
     next_link=$(cat before-link)
+    [ "$prior_link" = enabled ] || [ "$prior_link" = "$next_link" ] ||
+        { event CHANGED_SINCE_BACKUP; exit 2; }
 fi
 if [ ! -s pending.tsv ] && [ "$prior_link" = "$next_link" ]; then
     event UP_TO_DATE

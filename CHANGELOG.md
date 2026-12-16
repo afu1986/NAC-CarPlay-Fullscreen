@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.10
+
+- Restores v0.3.1 backups for the `44.07.33.32` projection profile. Restore verifies the backup and live file state before writing, and accepts targets already at their backed-up state. [Issue #6](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/6)
+- Verifies that supported root filesystems that were initially writable remain writable after installation and restore. The installer still checks the root device and filesystem and requires the factory data partition to be read-only before writing. [PR #3](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/pull/3)
+
 ## 0.3.9
 
 - Adds WHD `44.07.05.22` recipes for centered and 8 px right-margin CarPlay, fullscreen Android Auto and wired auto-entry. Both layouts passed on-device preflight.

@@ -1,7 +1,7 @@
 """Public projection recipes reconstructed from verified files on the NAC."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -141,4 +141,22 @@ def load_targets(firmware, *, layout=None, previous_carplay_size=False):
         raise ValueError("Invalid projection target set")
     if sum(target.stock_edits is not None for target in targets) != 2:
         raise ValueError("Invalid shared system information targets")
+    return targets
+
+
+def load_v031_restore_targets():
+    """Match the 37-target 0.3.1 backup. Restore uses verified live bytes for rollback."""
+    current = {target.path: target for target in load_targets(FIRMWARE)}
+    targets = []
+    for row in (DIRECTORY / "restore-0.3.1.tsv").read_text(encoding="ascii").splitlines():
+        path, mode, expected, prior = row.split()
+        allowed = tuple(prior.split(","))
+        target = current[path]
+        if (target.permissions != mode or not HASH.fullmatch(expected)
+                or not all(value == "absent" or HASH.fullmatch(value) for value in allowed)
+                or (target.stock_edits is not None and (target.after, target.before) != (expected, allowed[0]))):
+            raise ValueError("Invalid v0.3.1 backup recipe")
+        targets.append(replace(target, after=expected, allowed=allowed))
+    if len(targets) != 37 or len({target.path for target in targets}) != len(targets):
+        raise ValueError("Invalid v0.3.1 target set")
     return targets

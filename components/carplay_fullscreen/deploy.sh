@@ -181,6 +181,8 @@ cleanup() {
     if [ "$root_writable" -eq 1 ] && [ "$root_mode" = ro ]; then
         remount_root ro && verify_root_mount ro &&
         event ROOT_RO || status=2
+    elif [ "$root_writable" -eq 1 ]; then
+        verify_root_mount rw || status=2
     fi
     if [ "$stopped" -eq 1 ]; then
         event SERVICES_START
@@ -201,19 +203,32 @@ while read -r target perms after allowed; do
     old=$(awk -v p="$target" '$1==p {print $2}' before.tsv)
     [ -n "$old" ]
     case ",$allowed,$after," in *,"$old",*) ;; *) exit 2;; esac
-    [ "$(digest "$stage/payload/$target")" = "$after" ]
     if [ "$old" != absent ]; then [ "$(digest "$stage/original/$target")" = "$old" ]; fi
-    if [ "$mode" = install ]; then before=$old; else before=$after; fi
-    [ "$(actual "$target")" = "$before" ] || { event CHANGED_SINCE_BACKUP; exit 2; }
-    if [ "$old" != "$after" ]; then printf '%s %s %s\n' "$target" "$perms" "$old" >> pending.tsv; fi
+    current=$(actual "$target")
+    if [ "$mode" = install ]; then
+        [ "$current" = "$old" ] || { event CHANGED_SINCE_BACKUP; exit 2; }
+        [ "$(digest "$stage/payload/$target")" = "$after" ] || exit 2
+        desired=$after
+    else
+        if [ "$current" != "$after" ] && [ "$current" != "$old" ]; then
+            event CHANGED_SINCE_BACKUP
+            exit 2
+        fi
+        if [ "$current" != "$old" ]; then
+            [ "$(digest "$stage/payload/$target")" = "$current" ] || exit 2
+        fi
+        desired=$old
+    fi
+    if [ "$current" != "$desired" ]; then printf '%s %s %s\n' "$target" "$perms" "$old" >> pending.tsv; fi
 done < profile.tsv
 
 if [ "$mode" = install ]; then
     [ "$prior_link" = "$(cat before-link)" ]
     next_link=enabled
 else
-    [ "$prior_link" = enabled ]
     next_link=$(cat before-link)
+    [ "$prior_link" = enabled ] || [ "$prior_link" = "$next_link" ] ||
+        { event CHANGED_SINCE_BACKUP; exit 2; }
 fi
 if [ ! -s pending.tsv ] && [ "$prior_link" = "$next_link" ]; then
     event UP_TO_DATE
