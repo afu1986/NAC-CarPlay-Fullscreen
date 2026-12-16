@@ -17,6 +17,7 @@ RIGHT_MARGIN_PATHS = {
 }
 AUTO_SERVICE = "nac-aa-auto-open.service"
 CARPLAY_AL = "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0"
+SIDEBAR_HMI = "usr/lib/ovip/HMIInternal/HMIInternalApplication/libHMIInternalApplication.so.1.0.0"
 HASH = re.compile(r"[a-f0-9]{64}")
 
 
@@ -142,6 +143,12 @@ def load_targets(firmware, *, layout=None, previous_carplay_size=False):
     if sum(target.stock_edits is not None for target in targets) != 2:
         raise ValueError("Invalid shared system information targets")
     return targets
+
+
+def previous_sidebar_restore_targets(targets):
+    """Match backups taken before the volume-popup sidebar update."""
+    return [replace(target, after=target.allowed[-1], allowed=target.allowed[:-1])
+            if target.path == SIDEBAR_HMI else target for target in targets]
 
 
 def load_v031_restore_targets():

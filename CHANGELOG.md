@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.11
+
+- Keeps the left and right climate sidebars hidden when the factory volume popup appears over fullscreen Android Auto. The volume popup remains visible and other factory overlays retain priority. Both CarPlay layouts receive the same Android Auto update.
+- Accepts the previous fullscreen projection files for a direct upgrade and recognizes backups made before this update. The four firmware recipes passed ARM simulation. In-car volume controls and reverse handoff still need verification.
+
 ## 0.3.10
 
 - Restores v0.3.1 backups for the `44.07.33.32` projection profile. Restore verifies the backup and live file state before writing, and accepts targets already at their backed-up state. [Issue #6](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen/issues/6)

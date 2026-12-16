@@ -1,4 +1,4 @@
-"""Verify support for the v0.3.1 manifest and restore-state validation."""
+"""Verify historical backup manifests and restore-state validation."""
 
 from hashlib import sha256
 from io import BytesIO
@@ -16,6 +16,14 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(
             sha256(manifest).hexdigest(),
             "8f5ab451b17b9d7ce41c2c215999fa43bc6413d8ec74d3b8edcc027e6c232b9d",
+        )
+
+    def test_pre_volume_update_manifest_matches_v0310(self):
+        targets = main.projection.load_targets(main.FIRMWARE, layout="right-margin")
+        previous = main.projection.previous_sidebar_restore_targets(targets)
+        self.assertEqual(
+            sha256(main.profile_manifest(previous)).hexdigest(),
+            "beb12f13bc161903c78c604dfe167120e55ee1e467b70e1dafba89ba471280d5",
         )
 
     def test_restore_accepts_original_carplay_file_and_uses_it_without_patching(self):
