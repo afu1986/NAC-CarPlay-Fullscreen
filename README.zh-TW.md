@@ -6,8 +6,6 @@
 工具先辨識 NAC Wave 4，再依車機檔案雜湊選擇相容的投影配置。**CarPlay / Android Auto 滿版**包含有線 Android Auto 自動進入，已在 **`42.03.31.32`、`44.06.44.22` 與 `44.07.33.32`** 測試。只有 CarPlay 所需檔案相符時，採用 CarPlay 專用配置。
 CarPlay 依原廠螢幕類型宣告實體尺寸。12.3 吋使用 `291×109 mm`，10.25 吋使用 `243×91 mm`。兩種螢幕的視訊皆維持 `1920×720`。
 
-CarPlay 預設置中。若實體螢幕右緣有裁切，可在 Windows 的「檢查」或「安裝」選擇 **CarPlay 右側預留 8 px（含側欄觸控修正）**，或在 `--check`、`--install` 加上 `--right-margin`。適用於通過投影檔案校驗的 WHD `44.06.44.22`、`44.07.05.22` 和 `44.07.33.32`。`44.07.05.22` 兩種版面均已通過實機相容性檢查。重新選擇置中安裝可切回預設配置。
-
 本工具為獨立專案。安裝前請先確認車機、韌體與面板。
 
 [相容性紀錄](docs/compatibility.md) · [安裝](#安裝) · [已知限制](#已知限制) · [還原](#還原)
@@ -29,6 +27,21 @@ CarPlay 預設置中。若實體螢幕右緣有裁切，可在 Windows 的「檢
 | Apple CarPlay | Android Auto |
 | --- | --- |
 | ![WHD 台架螢幕顯示 Apple CarPlay 滿版](docs/images/carplay-fullscreen.jpg) | ![WHD 台架螢幕顯示 Android Auto 滿版](docs/images/android-auto-fullscreen.jpg) |
+
+## CarPlay 畫面位移修正
+
+CarPlay 預設置中。部分實體面板會裁掉滿版畫面的右緣，使右邊的內容或按鈕看不全。位移修正把 CarPlay 合成範圍縮至 `1912×720`，讓內容避開面板最右側 8 px。CarPlay 的視訊仍維持 `1920×720`。投影在前景時，修正也會讓觸控穿過透明側欄，回到原廠畫面時恢復側欄觸控。
+
+適用於通過投影檔案校驗的 WHD `44.06.44.22`、`44.07.05.22` 和 `44.07.33.32`。`44.07.05.22` 兩種版面均已通過實機相容性檢查。
+
+在 **Windows EXE** 的「檢查」或「安裝」選擇 **2. CarPlay 畫面位移修正**。在 **macOS 或 Linux** 的終端機執行下列指令，將 IP 換成 NAC 當下的 IPv4。檢查通過後再安裝。
+
+```sh
+python3 main.py --lang zh-TW --check --fix-carplay-offset 192.168.1.100
+python3 main.py --lang zh-TW --install --fix-carplay-offset 192.168.1.100
+```
+
+`--right-margin` 仍可使用。要切回置中，執行一般的 `--install`，或依[還原](#還原)使用安裝前備份。
 
 ## 安裝
 

@@ -73,13 +73,13 @@ def menu_arguments():
         argv.append(backup)
     else:
         print(f"1. {translate('Centered CarPlay')}")
-        print(f"2. {translate('CarPlay right margin (8 px) with sidebar touch fix')}")
+        print(f"2. {translate('CarPlay screen offset correction (8 px right margin and sidebar touch fix)')}")
         while True:
             layout = input(translate("Select CarPlay layout [1–2, Enter = 1]: ")).strip() or "1"
             if layout in {"1", "2"}:
                 break
         if layout == "2":
-            argv.append("--right-margin")
+            argv.append("--fix-carplay-offset")
 
     while True:
         address = input(translate("Current NAC IPv4 address: ")).strip()

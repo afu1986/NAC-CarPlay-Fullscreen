@@ -6,8 +6,6 @@ English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 The installer identifies NAC Wave 4 and uses verified file hashes to choose the compatible projection profile. The CarPlay / Android Auto Fullscreen configuration includes wired Android Auto auto-entry and has been tested on **`42.03.31.32`, `44.06.44.22` and `44.07.33.32`**. Where only the CarPlay files match, the installer offers the CarPlay-only profile.
 CarPlay uses the factory panel type to advertise `291×109 mm` on 12.3-inch screens and `243×91 mm` on 10.25-inch screens. Video remains `1920×720` on both.
 
-CarPlay is centered by default. If the physical screen clips the right edge, choose **CarPlay right margin (8 px) with sidebar touch fix** under **Check** or **Install** in the Windows menu, or add `--right-margin` to `--check` or `--install`. The option supports verified WHD projection files on `44.06.44.22`, `44.07.05.22` and `44.07.33.32`. Both layouts passed on-device compatibility checks on `44.07.05.22`. Choose the centered layout again to switch back.
-
 Independent project. Check the head unit, firmware and panel before installing.
 
 [Compatibility evidence](docs/compatibility.md) · [Installation](#install) · [Known limits](#known-limits) · [Restore](#restore)
@@ -33,6 +31,21 @@ Independent project. Check the head unit, firmware and panel before installing.
 | Apple CarPlay | Android Auto |
 | --- | --- |
 | ![Fullscreen Apple CarPlay on a WHD bench display](docs/images/carplay-fullscreen.jpg) | ![Fullscreen Android Auto on a WHD bench display](docs/images/android-auto-fullscreen.jpg) |
+
+## CarPlay screen offset correction
+
+CarPlay is centered by default. Some physical panels clip the right edge of the fullscreen image, which can hide content or buttons. Offset correction fits the image into a `1912×720` area, leaving the rightmost 8 px clear while keeping the CarPlay video at `1920×720`. Touches pass through the transparent sidebars while CarPlay is in the foreground. The sidebar controls regain touch when the factory interface returns.
+
+The option supports verified WHD projection files on `44.06.44.22`, `44.07.05.22` and `44.07.33.32`. Both layouts passed on-device compatibility checks on `44.07.05.22`.
+
+In the **Windows EXE**, choose **2. CarPlay screen offset correction** under **Check** or **Install**. On **macOS or Linux**, run the following commands with the NAC’s current IPv4 address. Install only after the check passes.
+
+```sh
+python3 main.py --lang en --check --fix-carplay-offset 192.168.1.100
+python3 main.py --lang en --install --fix-carplay-offset 192.168.1.100
+```
+
+The `--right-margin` flag still works. To switch back, run the standard `--install` or [restore](#restore) the pre-install backup.
 
 ## Install
 

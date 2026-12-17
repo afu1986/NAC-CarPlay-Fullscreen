@@ -6,8 +6,6 @@
 L’installateur identifie le NAC Wave 4 et sélectionne le profil compatible à partir des empreintes de fichiers. Le profil CarPlay / Android Auto en plein écran inclut l’ouverture automatique d’Android Auto par USB et a été testé sur les versions **`42.03.31.32`, `44.06.44.22` et `44.07.33.32`**. Le profil CarPlay seul est proposé lorsque seuls les fichiers CarPlay correspondent.
 CarPlay utilise le type d’écran d’origine pour déclarer `291×109 mm` sur les écrans de 12,3 pouces et `243×91 mm` sur ceux de 10,25 pouces. La vidéo reste en `1920×720` dans les deux cas.
 
-CarPlay est centré par défaut. Si le bord droit est rogné sur l’écran, choisissez **Marge droite CarPlay de 8 px et correction du tactile des barres latérales** dans **Vérifier** ou **Installer** dans le menu Windows, ou ajoutez `--right-margin` à `--check` ou `--install`. Cette option prend en charge les fichiers de projection WHD vérifiés en `44.06.44.22`, `44.07.05.22` et `44.07.33.32`. Les deux dispositions ont passé les vérifications de compatibilité sur un NAC en `44.07.05.22`. Pour revenir à la disposition initiale, choisissez de nouveau CarPlay centré.
-
 Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’installation.
 
 [Compatibilité](docs/compatibility.md) · [Installation](#installation) · [Limites](#limites-connues) · [Restauration](#restauration)
@@ -34,6 +32,21 @@ Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’
 | Apple CarPlay | Android Auto |
 | --- | --- |
 | ![Apple CarPlay en plein écran sur un écran WHD de banc](docs/images/carplay-fullscreen.jpg) | ![Android Auto en plein écran sur un écran WHD de banc](docs/images/android-auto-fullscreen.jpg) |
+
+## Correction du décalage de CarPlay
+
+CarPlay est centré par défaut. Sur certains écrans, le bord droit de l’image plein écran est rogné, ce qui peut masquer du contenu ou des boutons. La correction affiche l’image dans une zone de `1912×720` pour libérer les 8 px à droite. Le flux vidéo CarPlay reste en `1920×720`. Lorsque CarPlay est au premier plan, le tactile traverse les barres latérales transparentes. Les commandes latérales retrouvent le tactile au retour de l’interface d’origine.
+
+Cette option s’applique aux fichiers de projection WHD vérifiés en `44.06.44.22`, `44.07.05.22` et `44.07.33.32`. Les deux dispositions ont passé les vérifications de compatibilité sur un NAC en `44.07.05.22`.
+
+Dans l’**EXE Windows**, choisissez **2. Correction du décalage de CarPlay** dans **Vérifier** ou **Installer**. Sous **macOS ou Linux**, exécutez les commandes suivantes avec l’adresse IPv4 actuelle du NAC. Procédez à l’installation après réussite de la vérification.
+
+```sh
+python3 main.py --lang fr --check --fix-carplay-offset 192.168.1.100
+python3 main.py --lang fr --install --fix-carplay-offset 192.168.1.100
+```
+
+L’option `--right-margin` reste disponible. Pour revenir à une image centrée, lancez `--install` seul ou [restaurez](#restauration) la sauvegarde effectuée avant l’installation.
 
 ## Installation
 

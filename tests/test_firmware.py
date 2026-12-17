@@ -74,15 +74,27 @@ class FirmwareTests(unittest.TestCase):
 
     def test_windows_check_and_install_pass_selected_layout(self):
         for inputs, expected in (
-            (("1", "2", "192.168.1.100"), ("--check", "--right-margin")),
+            (("1", "2", "192.168.1.100"), ("--check", "--fix-carplay-offset")),
             (("2", "", "192.168.1.100", "1"), ("--install",)),
-            (("2", "2", "192.168.1.100", "1"), ("--install", "--right-margin")),
+            (("2", "2", "192.168.1.100", "1"), ("--install", "--fix-carplay-offset")),
         ):
             with self.subTest(inputs=inputs), patch.object(main, "choose_language", return_value="zh-TW"), patch.object(
                 main, "LANG", "en"
             ), patch("builtins.input", side_effect=inputs), patch("builtins.print"):
-                self.assertEqual(windows_launcher.menu_arguments(),
-                                 ["--lang", "zh-TW", "--details", *expected, "192.168.1.100"])
+                argv = windows_launcher.menu_arguments()
+                self.assertEqual(argv, ["--lang", "zh-TW", "--details", *expected, "192.168.1.100"])
+                self.assertEqual(main.arguments(argv).right_margin, "--fix-carplay-offset" in expected)
+
+    def test_offset_flag_alias_retains_the_right_margin_operation_limits(self):
+        for flag in ("--right-margin", "--fix-carplay-offset"):
+            with self.subTest(flag=flag), patch.object(main, "LANG", "en"):
+                for operation in ("--check", "--install"):
+                    args = main.arguments(["--lang", "en", operation, flag, "192.168.1.100"])
+                    self.assertTrue(args.right_margin)
+                    self.assertEqual(args.ip, "192.168.1.100")
+                with patch("sys.stderr"), self.assertRaises(SystemExit) as error:
+                    main.arguments(["--lang", "en", "--restore", "backup", flag])
+                self.assertEqual(error.exception.code, 2)
 
 
 if __name__ == "__main__":

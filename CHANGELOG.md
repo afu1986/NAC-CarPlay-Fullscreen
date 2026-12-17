@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.13
+
+- Makes **CarPlay screen offset correction** easy to find on Windows, macOS and Linux. On panels that clip the right edge, the existing layout leaves an 8 px margin and corrects sidebar touch behavior. Use option 2 in the Windows layout menu or `--fix-carplay-offset` with `--check` and `--install` on the command line. The `--right-margin` flag remains available.
+
 ## 0.3.12
 
 - Addresses a Windows hang at “Connecting” by giving non-interactive SSH commands an empty standard input while continuing to stream archive uploads through SSH.

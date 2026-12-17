@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.12"
+VERSION = "0.3.13"
 TITLE = "CarPlay / Android Auto Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -548,8 +548,8 @@ def arguments(argv=None):
     operations.add_argument("--install", action="store_true", help=t("Back up and install the component."))
     operations.add_argument("--restore", type=Path, metavar="BACKUP", help=t("Restore a backup from this NAC."))
     operations.add_argument("--validate-payload", action="store_true", help=t("Validate the offline recipe and helpers."))
-    parser.add_argument("--right-margin", action="store_true",
-                        help=t("Use an 8 px CarPlay right margin with the sidebar touch fix."))
+    parser.add_argument("--right-margin", "--fix-carplay-offset", action="store_true",
+                        help=t("Correct CarPlay screen offset with an 8 px right margin and the sidebar touch fix."))
     parser.add_argument("--stock-root", type=Path, metavar="DIRECTORY",
                         help=t("Also verify patched output against local stock files in this directory."))
     parser.add_argument("--no-reboot", action="store_true",
@@ -561,7 +561,7 @@ def arguments(argv=None):
     if args.no_reboot and not args.install:
         parser.error("--no-reboot requires --install")
     if args.right_margin and not (args.check or args.install):
-        parser.error("--right-margin requires --check or --install")
+        parser.error("--right-margin / --fix-carplay-offset requires --check or --install")
     if not (args.check or args.install or args.restore or args.validate_payload):
         parser.print_help()
         return None

@@ -49,6 +49,7 @@ jobs:
           messages = ["Validated recipe", "Structure de la recette", "已核對"]
           titles = ["CarPlay / Android Auto Fullscreen", "CarPlay / Android Auto en plein écran", "CarPlay / Android Auto 滿版"]
           locales = ["en", "fr", "zh-TW"]
+          offset_labels = ["CarPlay screen offset correction", "Correction du décalage de CarPlay", "CarPlay 畫面位移修正"]
           tagged_version = None
           if os.environ["GITHUB_REF_TYPE"] == "tag":
               tagged_version = os.environ["GITHUB_REF_NAME"].split("-windows-preview", 1)[0].removeprefix("v")
@@ -61,6 +62,11 @@ jobs:
                                           capture_output=True, check=True, timeout=45)
                   output = result.stdout.decode("utf-8")
                   assert message in output and title in output, output
+                  result = subprocess.run([str(exe)], cwd=directory,
+                                          input=f"{number}\n1\n2\n\n".encode("utf-8"),
+                                          capture_output=True, check=True, timeout=45)
+                  output = result.stdout.decode("utf-8")
+                  assert offset_labels[number - 1] in output, output
                   result = subprocess.run([str(exe), "--lang", locale, "--version"], cwd=directory,
                                           capture_output=True, check=True, timeout=45)
                   version_line = result.stdout.decode("utf-8").strip()
