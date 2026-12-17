@@ -1,22 +1,43 @@
+BEGIN { publish() }
+
+# Keep the watchdog alive while unrelated DLT messages continue to arrive.
+$3 ~ /^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\./ && $4 ~ /^[0-9]+$/ {
+    tick = $4 + 0
+    if (tick > maxTick) {
+        gearWasClear = clearGear()
+        maxTick = tick
+        if (gearWasClear && !clearGear() &&
+            $0 !~ /SNS_CLIENT RGR: RGR_SNS [0-9]+ VALID NO_REVERSE_GEAR([^A-Z_]|$)/)
+            publish()
+        if (prearmUntil && maxTick >= prearmUntil) {
+            prearmUntil = 0
+            publish()
+        }
+        if (cameraExitUntil && maxTick >= cameraExitUntil) {
+            cameraExitUntil = 0
+            publish()
+        }
+    }
+    second = int(tick / 10000)
+    if (second > lastSecond) {
+        if ($0 !~ /RGR_SNS|NAC_SIDEBAR_EVENT| GS: |CarP (Zone|HMI-)|PARK PAL-/) publish()
+        print "PULSE"
+        fflush()
+        lastSecond = second
+    }
+}
+
 # Add a short-lived permission for automatic Android Auto only. The factory
 # foreground request still controls the actual screen transition.
 function publishGate(    second, allowed) {
     second = int(maxTick / 10000)
-    allowed = gearClear && (maxTick - lastGearSample <= 350000) && !reverse && !menu && !carplay && !activeCameras &&
+    allowed = clearGear() && !reverse && !menu && !carplay && !zoneCarPlay() && !activeCameras &&
               !cameraExitUntil && prearmUntil <= maxTick && nativeMain && !overlays
     if (second != lastGateSecond || allowed != lastGateAllowed) {
         printf "AA_GATE %d %s\n", second, allowed ? "yes" : "no"
         fflush()
         lastGateSecond = second
         lastGateAllowed = allowed
-    }
-}
-
-/SNS_CLIENT RGR: RGR_SNS [0-9]+ / {
-    if ($4 + 0 >= lastGearSample) {
-        lastGearSample = $4 + 0
-        gearClear = $0 ~ / VALID NO_REVERSE_GEAR([^A-Z_]|$)/
-        if (!gearClear) publishGate()
     }
 }
 
@@ -32,20 +53,41 @@ function publishGate(    second, allowed) {
         lastMainTick = $4 + 0
         lastMain = gained ? detail : ""
         nativeMain = lastMain ~ /^(AUDIO|MEDIA|RADIO|NAVIGATION|PHONE|SETTINGS)_[0-9]/
-        publishGate()
+        if (gained && nativeMain) nativeFocusTick = lastMainTick
+        publish()
     }
 }
 
-# Only use the HMI process' own zone snapshots. Higher-priority surfaces can
-# be visible while the main zone continues to contain a native app.
-/ (UIAP|WFAP|PHAP) Zone .* GS: / {
+# The screen's own process can emit GS rows (CarP for projection, SETT for
+# settings, etc.). Only CarP and the HMI framework can assert CarPlay.
+$4 ~ /^[0-9]+$/ && $8 == "Zone" && / GS: / {
     split(substr($0, index($0, " GS: ") + 5), item, /[[:space:]]+/)
     zone = item[4]
     name = item[7]
     shown = item[8]
     cover = item[10]
-    if (name == "" || shown !~ /^(TRUE|FALSE)$/ ||
-        !fresh("aa-zone:" zone ":" name, $4 + 0, shown ":" cover)) next
+    if (zone !~ /^([0-4]|7)$/ || item[6] !~ /\.surfaces\.zones\.uifwk\.ovip$/ ||
+        name !~ /^[A-Za-z][A-Za-z0-9_]*(\.qml)?$/ || shown !~ /^(TRUE|FALSE)$/ || cover == "") next
+    framework = $7 ~ /^(UIAP|WFAP|PHAP)$/
+    projection = (zone == 0 && name ~ /^INTERNET_0008Skin(Logic)?(\.qml)?$/) ||
+                 (zone == 7 && name ~ /^INTERNET_6003Skin(Logic)?(\.qml)?$/)
+    if (projection && !framework && $7 != "CarP") next
+    if (fresh("zone:" zone ":" name, tick, shown ":" cover) && tick >= zoneTick[zone]) {
+        if (shown == "TRUE" && cover == "--") {
+            zoneTick[zone] = tick
+            zoneFront[zone] = name
+            zoneProjection[zone] = projection
+        } else if (zoneFront[zone] == name) {
+            zoneTick[zone] = tick
+            zoneFront[zone] = ""
+            zoneProjection[zone] = 0
+        }
+    }
+    # Preserve the framework-only inputs for Android Auto's native state.
+    if (!framework || !fresh("aa-zone:" zone ":" name, tick, shown ":" cover)) {
+        publish()
+        next
+    }
     if (zone == 0 && $4 + 0 >= lastMainTick) {
         # DCI records describe visible surfaces covered by another zone-0 screen.
         if (shown == "TRUE" && cover == "--") {
@@ -67,14 +109,27 @@ function publishGate(    second, allowed) {
             overlays--
         }
     }
-    publishGate()
+    publish()
+}
+
+function clearGear() {
+    return gearClear && maxTick - lastGearSample <= 350000
+}
+
+function zoneCarPlay() {
+    # A current, uncovered zone can fill in a missing visibility event.
+    # An explicit visibility event wins over an older or same-tick snapshot.
+    return (zoneTick[0] > latest["carplay"] && zoneTick[0] > nativeFocusTick && zoneProjection[0]) ||
+           (zoneTick[7] > latest["carplay"] && zoneProjection[7])
 }
 
 # CarPlay visibility owns the base state. OEM overlays take precedence.
-function publish(    hide, background) {
+function publish(    hide, background, fallback) {
     background = menu || reverse || activeCameras > 0 || cameraExitUntil > maxTick
     publishGate()
-    hide = (carplay || prearmUntil > maxTick) && !background
+    fallback = clearGear() && zoneCarPlay() &&
+               !zoneFront[1] && !zoneFront[2] && !zoneFront[3] && !zoneFront[4]
+    hide = (carplay || prearmUntil > maxTick || fallback) && !background
     if (background != previousBackground) {
         print background ? "BACKDROP_ON" : "BACKDROP_OFF"
         fflush()
@@ -96,31 +151,6 @@ function fresh(stream, tick, value) {
     latest[stream] = tick
     known[stream] = value
     return 1
-}
-
-BEGIN { publish() }
-
-# Keep the watchdog alive while unrelated DLT messages continue to arrive.
-$3 ~ /^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\./ {
-    tick = $4 + 0
-    if (tick > maxTick) {
-        maxTick = tick
-        if (prearmUntil && maxTick >= prearmUntil) {
-            prearmUntil = 0
-            publish()
-        }
-        if (cameraExitUntil && maxTick >= cameraExitUntil) {
-            cameraExitUntil = 0
-            publish()
-        }
-    }
-    second = int(tick / 10000)
-    if (second > lastSecond) {
-        if ($0 !~ /RGR_SNS|NAC_SIDEBAR_EVENT| GS: |CarP (Zone|HMI-)|PARK PAL-/) publishGate()
-        print "PULSE"
-        fflush()
-        lastSecond = second
-    }
 }
 
 # A confirmed request to raise the main layer also covers a missed UI event.
@@ -145,16 +175,27 @@ $3 ~ /^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\./ {
     publish()
     next
 }
-/SNS_CLIENT RGR: RGR_SNS [0-9]+ VALID (NO_REVERSE_GEAR|REVERSE_GEAR)([^A-Z_]|$)/ {
-    engaged = ($0 ~ / VALID REVERSE_GEAR([^A-Z_]|$)/)
-    if (!fresh("gear", $4 + 0, engaged)) next
-    if (engaged) cameraExitUntil = 0
-    else if (reverse) {
-        cameraExitStarted = $4 + 0
-        # Keep the backdrop through the observed parking view handoff.
-        cameraExitUntil = cameraExitStarted + 100000
+/SNS_CLIENT RGR: RGR_SNS [0-9]+ / {
+    sample = "unknown"
+    if ($0 ~ / VALID REVERSE_GEAR([^A-Z_]|$)/) sample = "reverse"
+    if ($0 ~ / VALID NO_REVERSE_GEAR([^A-Z_]|$)/) sample = "clear"
+    if (lastGearSample == "" || tick > lastGearSample ||
+        (tick == lastGearSample && sample != "clear")) {
+        lastGearSample = tick
+        gearClear = sample == "clear"
     }
-    reverse = engaged
+    if (sample != "unknown" && !(tick == latest["gear"] && reverse && sample == "clear") &&
+        fresh("gear", tick, sample)) {
+        if (sample == "reverse") {
+            reverse = 1
+            cameraExitUntil = 0
+        } else if (reverse) {
+            reverse = 0
+            cameraExitStarted = tick
+            # Keep the backdrop through the observed parking view handoff.
+            cameraExitUntil = tick + 100000
+        }
+    }
     publish()
     next
 }

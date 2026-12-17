@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.14
+
+- Addresses an intermittent overlay of the factory sidebars at CarPlay startup on the WHD `44.07.33.32` projection profile. When a CarPlay visibility event is missed, the installer’s sidebar service can use the factory foreground record and a valid non-reverse gear signal. The factory menu and parking views retain priority.
+- Applies to centered CarPlay and CarPlay screen offset correction. Existing installations can reinstall their current layout to update. Offline event replay passed. Vehicle checks for cold starts, wake-up, edge touch and the reverse-camera handoff are pending.
+
 ## 0.3.13
 
 - Makes **CarPlay screen offset correction** easy to find on Windows, macOS and Linux. On panels that clip the right edge, the existing layout leaves an 8 px margin and corrects sidebar touch behavior. Use option 2 in the Windows layout menu or `--fix-carplay-offset` with `--check` and `--install` on the command line. The `--right-margin` flag remains available.

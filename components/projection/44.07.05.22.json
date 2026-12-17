@@ -904,7 +904,7 @@
     "path": "opt/nac-carplay-fullscreen/sidebar-state.awk",
     "permissions": "644",
     "after": "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df",
-    "helper": "44.07.33.32/sidebar-state.awk",
+    "helper": "sidebar-state.awk",
     "before": [
       "18ccbb0755860c7b6582a9243192f3b4d503c7a28976e9b37da137a51bfd0855",
       "2cf11d6ee070ec16ab39828af0439c11e94d480839e5b3cd70f131206bf9f440",

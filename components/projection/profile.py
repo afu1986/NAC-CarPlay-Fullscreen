@@ -17,6 +17,8 @@ RIGHT_MARGIN_PATHS = {
 }
 AUTO_SERVICE = "nac-aa-auto-open.service"
 CARPLAY_AL = "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0"
+SIDEBAR_RULES = "opt/nac-carplay-fullscreen/sidebar-state.awk"
+PREVIOUS_SIDEBAR_RULES = "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df"
 SIDEBAR_HMI = "usr/lib/ovip/HMIInternal/HMIInternalApplication/libHMIInternalApplication.so.1.0.0"
 HASH = re.compile(r"[a-f0-9]{64}")
 
@@ -143,6 +145,18 @@ def load_targets(firmware, *, layout=None, previous_carplay_size=False):
     if sum(target.stock_edits is not None for target in targets) != 2:
         raise ValueError("Invalid shared system information targets")
     return targets
+
+
+def previous_carplay_startup_restore_targets(targets):
+    """Match projection backups taken before the startup sidebar update."""
+    rules = (DIRECTORY / "helpers" / "sidebar-state.awk").read_bytes()
+    if sha(rules) != PREVIOUS_SIDEBAR_RULES:
+        raise ProfileError("Bundled helper failed SHA-256 verification at {path}.", SIDEBAR_RULES)
+    return [
+        replace(target, after=PREVIOUS_SIDEBAR_RULES, allowed=target.allowed[:-1], helper=rules)
+        if target.path == SIDEBAR_RULES and target.allowed[-1] == PREVIOUS_SIDEBAR_RULES else target
+        for target in targets
+    ]
 
 
 def previous_sidebar_restore_targets(targets):
