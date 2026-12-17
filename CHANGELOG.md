@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.12
+
+- Addresses a Windows hang at “Connecting” by giving non-interactive SSH commands an empty standard input while continuing to stream archive uploads through SSH.
+- Shows progress during Windows SSH setup and reports a timeout if the non-interactive connection test takes longer than 20 seconds. If you saw the hang in v0.3.11, start with **Check** and look for “Windows SSH connection test passed.”
+
 ## 0.3.11
 
 - Keeps the left and right climate sidebars hidden when the factory volume popup appears over fullscreen Android Auto. The volume popup remains visible and other factory overlays retain priority. Both CarPlay layouts receive the same Android Auto update.

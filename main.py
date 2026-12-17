@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.11"
+VERSION = "0.3.12"
 TITLE = "CarPlay / Android Auto Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -42,6 +42,7 @@ HARDWARE_ID_PATTERN = r"[0-9a-f]{64}"
 HARDWARE_ADDRESS_COMMAND = "cat /sys/class/net/unifi0/address"
 DEVICE_UNAVAILABLE_STATUS = 75
 DEVICE_CHANGED_STATUS = 76
+WINDOWS_SSH_PROBE_TIMEOUT = 20
 DEVICE_STATUS_EVENTS = {
     DEVICE_UNAVAILABLE_STATUS: "DEVICE_UNAVAILABLE",
     DEVICE_CHANGED_STATUS: "DEVICE_CHANGED",
@@ -224,9 +225,12 @@ class Connection:
             options.extend(("-o", "ConnectTimeout=7", "-S", self.control))
         return [*options, self.host, command]
 
-    def run(self, command, *, data=None):
-        result = subprocess.run(self.command(command), input=data, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE)
+    def run(self, command, *, data=None, timeout=None):
+        result = subprocess.run(
+            self.command(command),
+            stdin=subprocess.DEVNULL if data is None else None,
+            input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout,
+        )
         code = DEVICE_STATUS_EVENTS.get(result.returncode)
         if code and f"NAC_STATUS {code}".encode() in result.stderr.splitlines():
             raise InstallerError(t(EVENTS[code]))
@@ -236,8 +240,9 @@ class Connection:
     def deploy(self, stage, mode):
         with tempfile.TemporaryFile() as result:
             command = self.command(f"/bin/sh {stage}/deploy.sh {stage} {mode}")
-            with subprocess.Popen(command, stdout=result, stderr=subprocess.PIPE, text=True,
-                                  encoding="utf-8", errors="replace") as process:
+            with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=result,
+                                  stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                                  errors="replace") as process:
                 for line in process.stderr:
                     prefix, _, code = line.strip().partition(" ")
                     if prefix == "NAC_STATUS" and code in EVENTS:
@@ -277,6 +282,8 @@ class WindowsConnection(Connection):
                 raise InstallerError(t("Install the Windows OpenSSH Client before connecting. Missing: {executable}.",
                                        executable=executable))
         trace = self.known_hosts.with_name("ssh-host-key.log")
+        if DETAILS:
+            progress("Opening the initial Windows SSH session to identify the NAC.")
         result = subprocess.run(
             [*self.options, "-v", "-E", str(trace), "-o", "BatchMode=no",
              "-o", "StrictHostKeyChecking=ask", "-o", "FingerprintHash=sha256",
@@ -294,9 +301,11 @@ class WindowsConnection(Connection):
             scan_type = "ecdsa"
         if scan_type is None:
             raise InstallerError(t("This NAC SSH host key type is unsupported on Windows."))
+        if DETAILS:
+            progress("Verifying the NAC SSH host key for Windows reconnections.")
         scan = subprocess.run(
             ["ssh-keyscan.exe", "-T", "5", "-p", "22", "-t", scan_type, self.address],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         )
         for line in scan.stdout.splitlines():
             fields = line.split()
@@ -315,13 +324,21 @@ class WindowsConnection(Connection):
         else:
             raise InstallerError(t("Could not verify the Windows SSH host key for subsequent connections."))
 
+        progress("Testing the Windows SSH connection without prompts.")
         try:
-            self.run("true")
+            self.run("true", timeout=WINDOWS_SSH_PROBE_TIMEOUT)
+        except subprocess.TimeoutExpired as error:
+            if DETAILS and error.stderr:
+                print(error.stderr.decode(errors="replace").rstrip(), file=sys.stderr)
+            raise InstallerError(t("The Windows SSH connection test timed out after {seconds} seconds.",
+                                   seconds=WINDOWS_SSH_PROBE_TIMEOUT)) from error
         except subprocess.CalledProcessError as error:
             if DETAILS and error.stderr:
                 print(error.stderr.decode(errors="replace").rstrip(), file=sys.stderr)
             raise InstallerError(t("Windows needs SSH access without repeated password prompts. "
                                    "Load an authorized key into Windows ssh-agent, then try again.")) from error
+        if DETAILS:
+            progress("Windows SSH connection test passed.")
 
     def close(self):
         # There is no persistent client process to stop.
@@ -463,6 +480,7 @@ def wait_for_reboot(connection, previous, *, targets=(), firmware=None, root_was
         try:
             result = subprocess.run(
                 connection.command(status, reconnect=True),
+                stdin=subprocess.DEVNULL if expected is None else None,
                 input=expected,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 timeout=12,

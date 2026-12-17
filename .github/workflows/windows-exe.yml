@@ -40,6 +40,7 @@ jobs:
       - name: Smoke-test the EXE outside the checkout
         shell: python
         run: |
+          import os
           import pathlib
           import shutil
           import subprocess
@@ -48,6 +49,9 @@ jobs:
           messages = ["Validated recipe", "Structure de la recette", "已核對"]
           titles = ["CarPlay / Android Auto Fullscreen", "CarPlay / Android Auto en plein écran", "CarPlay / Android Auto 滿版"]
           locales = ["en", "fr", "zh-TW"]
+          tagged_version = None
+          if os.environ["GITHUB_REF_TYPE"] == "tag":
+              tagged_version = os.environ["GITHUB_REF_NAME"].split("-windows-preview", 1)[0].removeprefix("v")
           with tempfile.TemporaryDirectory(prefix="NAC executable ") as directory:
               exe = pathlib.Path(directory) / "NAC-Carplay-AndroidAuto-fullscreen.exe"
               shutil.copyfile("dist/NAC-Carplay-AndroidAuto-fullscreen.exe", exe)
@@ -59,7 +63,10 @@ jobs:
                   assert message in output and title in output, output
                   result = subprocess.run([str(exe), "--lang", locale, "--version"], cwd=directory,
                                           capture_output=True, check=True, timeout=45)
-                  assert title in result.stdout.decode("utf-8"), result.stdout
+                  version_line = result.stdout.decode("utf-8").strip()
+                  assert version_line.startswith(f"{title} "), version_line
+                  if tagged_version is not None:
+                      assert version_line == f"{title} {tagged_version}", version_line
       - uses: actions/upload-artifact@v4
         with:
           name: NAC-Carplay-AndroidAuto-fullscreen-Windows-x64

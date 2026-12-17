@@ -31,18 +31,28 @@ class WindowsSshTests(unittest.TestCase):
         trace.write_text(f"debug1: Server host key: ssh-ed25519 {self.fingerprint}\n", encoding="ascii")
         self.assertIn("StrictHostKeyChecking=ask", command)
         self.assertEqual(command[-1], main.HARDWARE_ADDRESS_COMMAND)
+        self.assertIsNone(kwargs.get("stdin"))
         return subprocess.CompletedProcess(command, 0, (self.adapter + "\n").encode(), b"")
 
-    def open_client(self, scanned_keys):
+    def open_client(self, scanned_keys, *, probe_error=None):
         def run(command, **kwargs):
             if command[0] == "ssh-keyscan.exe":
                 return subprocess.CompletedProcess(command, 0, scanned_keys, b"")
             if "-E" in command:
                 return self.login(command, **kwargs)
             self.assertTrue(command[-1].endswith("; true"))
+            self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
+            self.assertIsNone(kwargs["input"])
+            self.assertEqual(kwargs["timeout"], main.WINDOWS_SSH_PROBE_TIMEOUT)
+            if probe_error is not None:
+                raise probe_error
             return subprocess.CompletedProcess(command, 0, b"", b"")
 
-        with patch.object(main.shutil, "which", return_value="installed"), patch.object(main.subprocess, "run", run):
+        with (
+            patch.object(main.shutil, "which", return_value="installed"),
+            patch.object(main.subprocess, "run", run),
+            patch.object(main, "progress"),
+        ):
             self.client.open()
 
     def test_only_verified_key_is_pinned_for_operations_and_reboot(self):
@@ -66,6 +76,21 @@ class WindowsSshTests(unittest.TestCase):
         with self.assertRaisesRegex(main.InstallerError, "Could not verify"):
             self.open_client(self.scan_line(base64.b64encode(b"different key")))
         self.assertFalse(self.client.known_hosts.exists())
+
+    def test_probe_timeout_reports_the_windows_connection_stage(self):
+        timeout = subprocess.TimeoutExpired("ssh.exe", main.WINDOWS_SSH_PROBE_TIMEOUT, stderr=b"test diagnostic")
+        with patch.object(main, "DETAILS", True), patch("sys.stderr") as stderr:
+            with self.assertRaisesRegex(main.InstallerError, "SSH connection test timed out"):
+                self.open_client(self.scan_line(self.key), probe_error=timeout)
+        stderr.write.assert_any_call("test diagnostic")
+
+    def test_archive_upload_still_pipes_payload_to_ssh(self):
+        self.open_client(self.scan_line(self.key))
+        payload = b"archive\x00bytes"
+        with patch.object(main.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, b"", b"")) as run:
+            self.client.run("tar -xf -", data=payload)
+        self.assertIsNone(run.call_args.kwargs["stdin"])
+        self.assertEqual(run.call_args.kwargs["input"], payload)
 
     def test_changed_device_is_rejected_even_after_reboot(self):
         self.open_client(self.scan_line(self.key))
@@ -92,6 +117,7 @@ class WindowsSshTests(unittest.TestCase):
         ):
             self.assertTrue(main.wait_for_reboot(self.client, "boot-before"))
         self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_args.kwargs["stdin"], subprocess.DEVNULL)
 
     def test_projection_reboot_checks_hashes_mounts_and_android_auto_service(self):
         self.open_client(self.scan_line(self.key))
@@ -109,6 +135,7 @@ class WindowsSshTests(unittest.TestCase):
                 self.assertIn(f"detect_root_mount {access} >/dev/null", command)
                 self.assertIn("verify_mount /dev/mmcblk1p2 /mnt/mmc_ovip ro", command)
                 self.assertIn("sha256sum -c -", command)
+                self.assertIsNone(run.call_args.kwargs["stdin"])
                 self.assertEqual(
                     run.call_args.kwargs["input"].decode().splitlines(),
                     [f"{item.after}  /{item.path}" for item in targets],

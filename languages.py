@@ -68,6 +68,11 @@ Install and leave the reboot to the operator.|Installer et laisser l’opérateu
 Show additional deployment diagnostics.|Afficher les diagnostics détaillés du déploiement.|顯示額外部署診斷。
 Verified all generated payload hashes against local stock files.|Empreintes de tous les fichiers générés vérifiées à partir des originaux locaux.|已使用本機原廠檔驗證所有生成檔案的 SHA-256。
 Connecting to {host}.|Connexion à {host}.|正在連線至 {host}。
+Opening the initial Windows SSH session to identify the NAC.|Ouverture de la première session SSH sous Windows pour identifier le NAC.|正在建立第一條 Windows SSH 連線以辨識 NAC。
+Verifying the NAC SSH host key for Windows reconnections.|Vérification de la clé d’hôte SSH du NAC pour les reconnexions sous Windows.|正在核對 Windows 後續連線使用的 NAC SSH 主機金鑰。
+Testing the Windows SSH connection without prompts.|Test de la connexion SSH sous Windows sans invite.|正在測試 Windows SSH 非互動連線。
+Windows SSH connection test passed.|Le test de connexion SSH sous Windows a réussi.|Windows SSH 非互動連線測試已通過。
+The Windows SSH connection test timed out after {seconds} seconds.|Le test de connexion SSH sous Windows a expiré après {seconds} secondes.|Windows SSH 非互動連線測試等候 {seconds} 秒後逾時。
 Verified SHA-256 for {count} deployment targets.|Empreintes SHA-256 vérifiées pour {count} cibles.|已驗證 {count} 項部署目標的 SHA-256。
 Verified pre-install backup at {path}.|Sauvegarde avant installation vérifiée dans {path}.|已驗證安裝前備份，儲存於 {path}。
 Rebooting the NAC.|Redémarrage du NAC.|正在重開 NAC。
