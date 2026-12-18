@@ -6,6 +6,8 @@ English · [Français](README.fr.md) · [繁體中文](README.zh-TW.md)
 The installer identifies NAC Wave 4 and uses verified file hashes to choose the compatible projection profile. The CarPlay / Android Auto Fullscreen configuration includes wired Android Auto auto-entry and has been tested on **`42.03.31.32`, `44.06.44.22` and `44.07.33.32`**. Where only the CarPlay files match, the installer offers the CarPlay-only profile.
 CarPlay uses the factory panel type to advertise `291×109 mm` on 12.3-inch screens and `243×91 mm` on 10.25-inch screens. Video remains `1920×720` on both.
 
+**v0.3.16** improves DLT log rotation and foreground permission updates on WHD 44.07.33.32. A temporary installation on a vehicle passed menu, edge-touch and reverse handoff checks.
+
 **v0.3.15** recognizes an additional factory foreground record associated with the CarPlay startup sidebar overlay on WHD `44.07.33.32`. A temporary vehicle install passed the reverse-camera handoff. Cold-start, wake-up and edge-touch verification are pending. Reinstall your current projection layout to update.
 
 Independent project. Check the head unit, firmware and panel before installing.

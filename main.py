@@ -25,7 +25,7 @@ from components.projection import profile as projection
 from languages import LANGUAGES, MESSAGES
 
 HERE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-VERSION = "0.3.15"
+VERSION = "0.3.16"
 TITLE = "CarPlay / Android Auto Fullscreen"
 LIME = "38;5;148"
 BANNER = r"""
@@ -637,7 +637,8 @@ def main(argv=None, *, banner=True):
                 previous_startup = [
                     (label, projection.previous_carplay_startup_restore_targets(targets, digest))
                     for label, targets in projection_layouts if label == FIRMWARE
-                    for digest in (projection.PREVIOUS_SIDEBAR_RULES, projection.V0314_SIDEBAR_RULES)
+                    for digest in (projection.PREVIOUS_SIDEBAR_RULES, projection.V0314_SIDEBAR_RULES,
+                                   projection.V0315_SIDEBAR_RULES)
                 ]
                 previous_sidebar = [
                     (label, projection.previous_sidebar_restore_targets(targets))

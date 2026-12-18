@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.16
+
+- On the WHD 44.07.33.32 projection profile, the sidebar service follows the next DLT log immediately after normal rotation. It still backs off if the converter fails or the log is temporarily unavailable.
+- Writes the Android Auto foreground denial only when the state changes. Positive permissions retain their per-second refresh and expiry checks.
+- A temporary vehicle install passed the three-finger menu, CarPlay edge touch and reverse-camera handoff checks. Edge touch was confirmed through vehicle operation. End-to-end input latency was not timed.
+
 ## 0.3.15
 
 - Recognizes the factory `AAPP` zone 7 `INTERNET_6003` foreground record on the WHD `44.07.33.32` projection profile. Replay of a vehicle startup capture now hides the factory sidebars for that fullscreen CarPlay view.

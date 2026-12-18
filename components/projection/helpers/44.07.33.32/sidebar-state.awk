@@ -33,9 +33,11 @@ function publishGate(    second, allowed) {
     second = int(maxTick / 10000)
     allowed = clearGear() && !reverse && !menu && !carplay && !zoneCarPlay() && !activeCameras &&
               !cameraExitUntil && prearmUntil <= maxTick && nativeMain && !overlays
-    if (second != lastGateSecond || allowed != lastGateAllowed) {
+    # A denied gate stays denied. Only a positive grant needs a fresh stamp.
+    if (!gateInitialized || allowed != lastGateAllowed || (allowed && second != lastGateSecond)) {
         printf "AA_GATE %d %s\n", second, allowed ? "yes" : "no"
         fflush()
+        gateInitialized = 1
         lastGateSecond = second
         lastGateAllowed = allowed
     }

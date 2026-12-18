@@ -20,6 +20,9 @@ CARPLAY_AL = "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0"
 SIDEBAR_RULES = "opt/nac-carplay-fullscreen/sidebar-state.awk"
 PREVIOUS_SIDEBAR_RULES = "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df"
 V0314_SIDEBAR_RULES = "f185f72481819733a3a055f8427395d6586c18b71119cea900bc671ec11e197c"
+SIDEBAR_STREAM = "opt/nac-carplay-fullscreen/foreground-stream.sh"
+V0315_SIDEBAR_STREAM = "031b83187e11490546f518ded3bf5082c747133ca9d4b828e9c5badd3b09b959"
+V0315_SIDEBAR_RULES = "0b070f397af3f8e8d24d8a035d55773a68d82bb3909acab0d5d58a20f652478a"
 SIDEBAR_HMI = "usr/lib/ovip/HMIInternal/HMIInternalApplication/libHMIInternalApplication.so.1.0.0"
 HASH = re.compile(r"[a-f0-9]{64}")
 
@@ -149,19 +152,28 @@ def load_targets(firmware, *, layout=None, previous_carplay_size=False):
 
 
 def previous_carplay_startup_restore_targets(targets, digest=PREVIOUS_SIDEBAR_RULES):
-    """Match backups taken with either earlier startup sidebar recipe."""
-    source = {
+    """Match 44.07.33.32 backups created before the log rotation update."""
+    rule_source = {
         PREVIOUS_SIDEBAR_RULES: "sidebar-state.awk",
         V0314_SIDEBAR_RULES: "legacy-0.3.14/sidebar-state.awk",
+        V0315_SIDEBAR_RULES: "legacy-0.3.15/sidebar-state.awk",
     }[digest]
-    rules = (DIRECTORY / "helpers" / source).read_bytes()
-    if sha(rules) != digest:
-        raise ProfileError("Bundled helper failed SHA-256 verification at {path}.", SIDEBAR_RULES)
-    return [
-        replace(target, after=digest, allowed=target.allowed[:target.allowed.index(digest)], helper=rules)
-        if target.path == SIDEBAR_RULES and digest in target.allowed else target
-        for target in targets
-    ]
+    previous = {
+        SIDEBAR_RULES: (digest, rule_source),
+        SIDEBAR_STREAM: (V0315_SIDEBAR_STREAM, "foreground-stream.sh"),
+    }
+    restored = []
+    for target in targets:
+        if target.path in previous:
+            expected, source = previous[target.path]
+            if expected in target.allowed:
+                data = (DIRECTORY / "helpers" / source).read_bytes()
+                if sha(data) != expected:
+                    raise ProfileError("Bundled helper failed SHA-256 verification at {path}.", target.path)
+                target = replace(target, after=expected, allowed=target.allowed[:target.allowed.index(expected)],
+                                 helper=data)
+        restored.append(target)
+    return restored
 
 
 def previous_sidebar_restore_targets(targets):
