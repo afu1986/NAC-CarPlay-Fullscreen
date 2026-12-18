@@ -19,6 +19,7 @@ AUTO_SERVICE = "nac-aa-auto-open.service"
 CARPLAY_AL = "usr/lib/ovip/Conn/libCarPlayAL.so.1.0.0"
 SIDEBAR_RULES = "opt/nac-carplay-fullscreen/sidebar-state.awk"
 PREVIOUS_SIDEBAR_RULES = "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df"
+V0314_SIDEBAR_RULES = "f185f72481819733a3a055f8427395d6586c18b71119cea900bc671ec11e197c"
 SIDEBAR_HMI = "usr/lib/ovip/HMIInternal/HMIInternalApplication/libHMIInternalApplication.so.1.0.0"
 HASH = re.compile(r"[a-f0-9]{64}")
 
@@ -147,14 +148,18 @@ def load_targets(firmware, *, layout=None, previous_carplay_size=False):
     return targets
 
 
-def previous_carplay_startup_restore_targets(targets):
-    """Match projection backups taken before the startup sidebar update."""
-    rules = (DIRECTORY / "helpers" / "sidebar-state.awk").read_bytes()
-    if sha(rules) != PREVIOUS_SIDEBAR_RULES:
+def previous_carplay_startup_restore_targets(targets, digest=PREVIOUS_SIDEBAR_RULES):
+    """Match backups taken with either earlier startup sidebar recipe."""
+    source = {
+        PREVIOUS_SIDEBAR_RULES: "sidebar-state.awk",
+        V0314_SIDEBAR_RULES: "legacy-0.3.14/sidebar-state.awk",
+    }[digest]
+    rules = (DIRECTORY / "helpers" / source).read_bytes()
+    if sha(rules) != digest:
         raise ProfileError("Bundled helper failed SHA-256 verification at {path}.", SIDEBAR_RULES)
     return [
-        replace(target, after=PREVIOUS_SIDEBAR_RULES, allowed=target.allowed[:-1], helper=rules)
-        if target.path == SIDEBAR_RULES and target.allowed[-1] == PREVIOUS_SIDEBAR_RULES else target
+        replace(target, after=digest, allowed=target.allowed[:target.allowed.index(digest)], helper=rules)
+        if target.path == SIDEBAR_RULES and digest in target.allowed else target
         for target in targets
     ]
 

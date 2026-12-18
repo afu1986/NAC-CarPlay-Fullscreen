@@ -58,8 +58,8 @@ function publishGate(    second, allowed) {
     }
 }
 
-# The screen's own process can emit GS rows (CarP for projection, SETT for
-# settings, etc.). Only CarP and the HMI framework can assert CarPlay.
+# The screen's own process and other apps can emit GS snapshots. On .121,
+# AAPP reports the CarPlay popup as the bare INTERNET_6003 name in zone 7.
 $4 ~ /^[0-9]+$/ && $8 == "Zone" && / GS: / {
     split(substr($0, index($0, " GS: ") + 5), item, /[[:space:]]+/)
     zone = item[4]
@@ -69,9 +69,10 @@ $4 ~ /^[0-9]+$/ && $8 == "Zone" && / GS: / {
     if (zone !~ /^([0-4]|7)$/ || item[6] !~ /\.surfaces\.zones\.uifwk\.ovip$/ ||
         name !~ /^[A-Za-z][A-Za-z0-9_]*(\.qml)?$/ || shown !~ /^(TRUE|FALSE)$/ || cover == "") next
     framework = $7 ~ /^(UIAP|WFAP|PHAP)$/
-    projection = (zone == 0 && name ~ /^INTERNET_0008Skin(Logic)?(\.qml)?$/) ||
-                 (zone == 7 && name ~ /^INTERNET_6003Skin(Logic)?(\.qml)?$/)
-    if (projection && !framework && $7 != "CarP") next
+    popup = zone == 7 && name ~ /^INTERNET_6003(Skin(Logic)?(\.qml)?)?$/
+    projection = popup || (zone == 0 && name ~ /^INTERNET_0008Skin(Logic)?(\.qml)?$/)
+    if (projection && !framework && $7 != "CarP" && !(popup && $7 == "AAPP")) next
+    if (popup) name = "INTERNET_6003"
     if (fresh("zone:" zone ":" name, tick, shown ":" cover) && tick >= zoneTick[zone]) {
         if (shown == "TRUE" && cover == "--") {
             zoneTick[zone] = tick

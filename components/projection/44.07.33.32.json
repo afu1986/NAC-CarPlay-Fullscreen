@@ -903,7 +903,7 @@
   {
     "path": "opt/nac-carplay-fullscreen/sidebar-state.awk",
     "permissions": "644",
-    "after": "f185f72481819733a3a055f8427395d6586c18b71119cea900bc671ec11e197c",
+    "after": "0b070f397af3f8e8d24d8a035d55773a68d82bb3909acab0d5d58a20f652478a",
     "helper": "44.07.33.32/sidebar-state.awk",
     "before": [
       "18ccbb0755860c7b6582a9243192f3b4d503c7a28976e9b37da137a51bfd0855",
@@ -912,7 +912,8 @@
       "absent",
       "b5a532c43142494dae179e72d237b53e95bbed701c4a74f67a5f6efac72fc672",
       "5a8e994fca43edd78e63a9d6e438db5fb05c294f646f76fca77176beb9554d26",
-      "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df"
+      "af64e16565357a46999ff28a4d3fd021a1864db964cc611c784cec8a174989df",
+      "f185f72481819733a3a055f8427395d6586c18b71119cea900bc671ec11e197c"
     ]
   },
   {

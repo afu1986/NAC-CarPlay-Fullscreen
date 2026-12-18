@@ -27,23 +27,31 @@ class RestoreTests(unittest.TestCase):
             "beb12f13bc161903c78c604dfe167120e55ee1e467b70e1dafba89ba471280d5",
         )
 
-    def test_startup_sidebar_update_accepts_v0313_and_preserves_backup_manifests(self):
-        layouts = {
-            "centered": "52b204956b617c9b160744f3529452d1f6dbe387e7c6a68d2c38f7d5a9396923",
-            "right-margin": "91cbcef9319fd497c0575c619969f2a73eb9952a3d3cf6e563836cfe99924298",
+    def test_startup_sidebar_update_accepts_and_restores_both_earlier_recipes(self):
+        previous_manifests = {
+            main.projection.PREVIOUS_SIDEBAR_RULES: {
+                "centered": "52b204956b617c9b160744f3529452d1f6dbe387e7c6a68d2c38f7d5a9396923",
+                "right-margin": "91cbcef9319fd497c0575c619969f2a73eb9952a3d3cf6e563836cfe99924298",
+            },
+            main.projection.V0314_SIDEBAR_RULES: {
+                "centered": "97a540272fa40415771cc3ad34379c6997d5255e4c8cc8c014726e72cdd7aa2a",
+                "right-margin": "96e72d3fbe247219dfe0a401c8a7d81e7841b398914f43778bb4a5491827a926",
+            },
         }
-        for layout, previous_manifest_hash in layouts.items():
-            with self.subTest(layout=layout):
-                targets = main.projection.load_targets(main.FIRMWARE, layout=layout)
-                previous = main.projection.previous_carplay_startup_restore_targets(targets)
-                self.assertEqual(sha256(main.profile_manifest(previous)).hexdigest(), previous_manifest_hash)
-                [(old, new)] = [(old, new) for old, new in zip(previous, targets) if old != new]
-                self.assertEqual(new.path, main.projection.SIDEBAR_RULES)
-                self.assertIn(old.after, new.allowed)
-                self.assertEqual(sha256(new.materialize(None)).hexdigest(), new.after)
-                state = SimpleNamespace(run=lambda _: f"{new.path} {new.after}\n".encode())
-                self.assertEqual(main.restore_file_state(state, [new], {new.path: old.after}),
-                                 {new.path: new.after})
+        for digest, layouts in previous_manifests.items():
+            for layout, expected_manifest in layouts.items():
+                with self.subTest(digest=digest, layout=layout):
+                    targets = main.projection.load_targets(main.FIRMWARE, layout=layout)
+                    previous = main.projection.previous_carplay_startup_restore_targets(targets, digest)
+                    self.assertEqual(sha256(main.profile_manifest(previous)).hexdigest(), expected_manifest)
+                    [(old, new)] = [(old, new) for old, new in zip(previous, targets) if old != new]
+                    self.assertEqual(new.path, main.projection.SIDEBAR_RULES)
+                    self.assertIn(old.after, new.allowed)
+                    self.assertEqual(sha256(old.materialize(None)).hexdigest(), old.after)
+                    self.assertEqual(sha256(new.materialize(None)).hexdigest(), new.after)
+                    state = SimpleNamespace(run=lambda _: f"{new.path} {new.after}\n".encode())
+                    self.assertEqual(main.restore_file_state(state, [new], {new.path: old.after}),
+                                     {new.path: new.after})
 
     def test_restore_accepts_original_carplay_file_and_uses_it_without_patching(self):
         original = b"stock bytes"

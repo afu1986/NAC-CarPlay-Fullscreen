@@ -6,7 +6,7 @@
 L’installateur identifie le NAC Wave 4 et sélectionne le profil compatible à partir des empreintes de fichiers. Le profil CarPlay / Android Auto en plein écran inclut l’ouverture automatique d’Android Auto par USB et a été testé sur les versions **`42.03.31.32`, `44.06.44.22` et `44.07.33.32`**. Le profil CarPlay seul est proposé lorsque seuls les fichiers CarPlay correspondent.
 CarPlay utilise le type d’écran d’origine pour déclarer `291×109 mm` sur les écrans de 12,3 pouces et `243×91 mm` sur ceux de 10,25 pouces. La vidéo reste en `1920×720` dans les deux cas.
 
-**v0.3.14** corrige un cas où les barres latérales d’origine recouvrent CarPlay en plein écran au démarrage sur WHD `44.07.33.32`. Réinstallez la disposition actuelle pour mettre à jour. Le démarrage à froid, la sortie de veille, le tactile sur les bords et le passage à la caméra de recul restent à vérifier sur véhicule.
+**v0.3.15** reconnaît un état d’affichage d’origine supplémentaire lié au chevauchement des barres latérales au démarrage de CarPlay sur WHD `44.07.33.32`. Le passage à la caméra de recul a été vérifié lors d’un essai temporaire sur véhicule. Le démarrage à froid, la sortie de veille et le tactile sur les bords restent à vérifier. Réinstallez la disposition actuelle pour mettre à jour.
 
 Projet indépendant. Vérifiez le NAC, le micrologiciel et l’écran avant l’installation.
 

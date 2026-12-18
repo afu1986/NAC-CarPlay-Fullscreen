@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.15
+
+- Recognizes the factory `AAPP` zone 7 `INTERNET_6003` foreground record on the WHD `44.07.33.32` projection profile. Replay of a vehicle startup capture now hides the factory sidebars for that fullscreen CarPlay view.
+- A temporary vehicle install passed the reverse-camera handoff and returned to CarPlay with the sidebars hidden. Full cold-start and wake-up verification is pending. Reinstall your current projection layout to update.
+
 ## 0.3.14
 
 - Addresses an intermittent overlay of the factory sidebars at CarPlay startup on the WHD `44.07.33.32` projection profile. When a CarPlay visibility event is missed, the installer’s sidebar service can use the factory foreground record and a valid non-reverse gear signal. The factory menu and parking views retain priority.
